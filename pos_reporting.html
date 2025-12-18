@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Italy POS Transaction Reporter</title>
+    <style>
+        :root {
+            --color-white: rgba(255, 255, 255, 1);
+            --color-cream-50: rgba(252, 252, 249, 1);
+            --color-cream-100: rgba(255, 255, 253, 1);
+            --color-gray-300: rgba(167, 169, 169, 1);
+            --color-slate-500: rgba(98, 108, 113, 1);
+            --color-slate-900: rgba(19, 52, 59, 1);
+            --color-teal-500: rgba(33, 128, 141, 1);
+            --color-teal-600: rgba(29, 116, 128, 1);
+            --color-red-500: rgba(192, 21, 47, 1);
+            --color-red-400: rgba(255, 84, 89, 1);
+            --color-orange-500: rgba(168, 75, 47, 1);
+
+            --space-4: 4px;
+            --space-8: 8px;
+            --space-12: 12px;
+            --space-16: 16px;
+            --space-20: 20px;
+            --space-24: 24px;
+            --space-32: 32px;
+
+            --radius-base: 8px;
+            --radius-lg: 12px;
+
+            --font-size-base: 14px;
+            --font-size-lg: 16px;
+            --font-size-xl: 18px;
+            --font-size-2xl: 20px;
+            --font-size-3xl: 24px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--color-cream-50);
+            color: var(--color-slate-900);
+        }
+
+        body {
+            padding: var(--space-24);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            margin-bottom: var(--space-32);
+        }
+
+        .header h1 {
+            margin: 0 0 var(--space-8) 0;
+            font-size: var(--font-size-3xl);
+            font-weight: 600;
+        }
+
+        .header p {
+            margin: 0;
+            color: var(--color-slate-500);
+            font-size: var(--font-size-lg);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-24);
+            margin-bottom: var(--space-32);
+        }
+
+        @media (max-width: 900px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--color-cream-100);
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(94, 82, 64, 0.12);
+            padding: var(--space-24);
+        }
+
+        .card h2 {
+            margin: 0 0 var(--space-16) 0;
+            font-size: var(--font-size-xl);
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: var(--space-16);
+        }
+
+        .form-group label {
+            display: block;
+            font-size: var(--font-size-base);
+            font-weight: 500;
+            margin-bottom: var(--space-8);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            display: block;
+            width: 100%;
+            padding: var(--space-8) var(--space-12);
+            font-size: var(--font-size-base);
+            border: 1px solid rgba(94, 82, 64, 0.2);
+            border-radius: var(--radius-base);
+            background: var(--color-white);
+            color: var(--color-slate-900);
+        }
+
+        .form-group textarea {
+            font-family: monospace;
+            resize: vertical;
+            min-height: 200px;
+        }
+
+        .form-group small {
+            color: var(--color-slate-500);
+            margin-top: var(--space-8);
+            display: block;
+            font-size: 12px;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-12);
+            margin-top: var(--space-24);
+        }
+
+        .button-group.triple {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        button {
+            padding: var(--space-12) var(--space-16);
+            font-size: var(--font-size-base);
+            font-weight: 500;
+            border: none;
+            border-radius: var(--radius-base);
+            cursor: pointer;
+            transition: all 150ms ease;
+        }
+
+        .btn-primary {
+            background: var(--color-teal-500);
+            color: var(--color-white);
+        }
+
+        .btn-primary:hover {
+            background: var(--color-teal-600);
+        }
+
+        .btn-secondary {
+            background: rgba(94, 82, 64, 0.12);
+            color: var(--color-slate-900);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(94, 82, 64, 0.2);
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .preview {
+            background: var(--color-white);
+            border: 1px solid rgba(94, 82, 64, 0.12);
+            border-radius: var(--radius-base);
+            padding: var(--space-12);
+            font-size: 11px;
+            font-family: monospace;
+            max-height: 400px;
+            overflow: auto;
+            word-break: break-all;
+            white-space: pre-wrap;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            padding: var(--space-8) var(--space-12);
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-top: var(--space-12);
+        }
+
+        .status.success {
+            background: rgba(33, 128, 141, 0.15);
+            color: var(--color-teal-500);
+            border: 1px solid rgba(33, 128, 141, 0.25);
+        }
+
+        .status.error {
+            background: rgba(192, 21, 47, 0.15);
+            color: var(--color-red-500);
+            border: 1px solid rgba(192, 21, 47, 0.25);
+        }
+
+        .status.warning {
+            background: rgba(168, 75, 47, 0.15);
+            color: var(--color-orange-500);
+            border: 1px solid rgba(168, 75, 47, 0.25);
+        }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: var(--space-16);
+        }
+
+        .summary-table th,
+        .summary-table td {
+            padding: var(--space-12);
+            text-align: left;
+            border-bottom: 1px solid rgba(94, 82, 64, 0.12);
+            font-size: var(--font-size-base);
+        }
+
+        .summary-table th {
+            font-weight: 600;
+            background: rgba(94, 82, 64, 0.05);
+        }
+
+        .info-box {
+            background: rgba(33, 128, 141, 0.08);
+            border-left: 3px solid var(--color-teal-500);
+            padding: var(--space-12);
+            margin-bottom: var(--space-16);
+            border-radius: var(--radius-base);
+            font-size: var(--font-size-base);
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🇮🇹 Italy POS Transaction Reporter</h1>
+            <p>Generate and validate XML transaction reports for Agenzia delle Entrate (SID System)</p>
+        </div>
+
+        <div class="grid">
+            <!-- Configuration Card -->
+            <div class="card">
+                <h2>Configuration</h2>
+                <div class="info-box">
+                    Provide your PSP details and credentials for SID submission
+                </div>
+
+                <div class="form-group">
+                    <label for="pspTaxCode">PSP Tax Code (Codice Fiscale)</label>
+                    <input type="text" id="pspTaxCode" placeholder="e.g., RSSMRA85T10A001Z" value="RSSMRA85T10A001Z">
+                </div>
+
+                <div class="form-group">
+                    <label for="pspVat">PSP VAT Number (Partita IVA)</label>
+                    <input type="text" id="pspVat" placeholder="e.g., 12345678901" value="12345678901">
+                </div>
+
+                <div class="form-group">
+                    <label for="merchantTaxCode">Merchant Tax Code (Codice Fiscale)</label>
+                    <input type="text" id="merchantTaxCode" placeholder="e.g., BNCNTN80R12D969T" value="BNCNTN80R12D969T">
+                </div>
+
+                <div class="form-group">
+                    <label for="merchantVat">Merchant VAT Number (Partita IVA)</label>
+                    <input type="text" id="merchantVat" placeholder="e.g., 12345678902" value="12345678902">
+                </div>
+
+                <div class="form-group">
+                    <label for="merchantId">Merchant Identifier (Identifier)</label>
+                    <input type="text" id="merchantId" placeholder="e.g., MERCHANT001" value="MERCHANT001">
+                </div>
+
+                <div class="form-group">
+                    <label for="reportMonth">Report Month (YYYY-MM)</label>
+                    <input type="month" id="reportMonth">
+                </div>
+            </div>
+
+            <!-- Transaction Summary Card -->
+            <div class="card">
+                <h2>Transaction Data</h2>
+                <div class="info-box">
+                    Upload CSV/JSON or enter transactions manually
+                </div>
+
+                <div class="form-group">
+                    <label for="transactionFile">Upload CSV/JSON File</label>
+                    <input type="file" id="transactionFile" accept=".csv,.json" onchange="handleFileUpload(event)">
+                    <small>CSV: date, count, total_amount | JSON: array of objects</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="transactionData">Daily Transactions (JSON)</label>
+                    <textarea id="transactionData" placeholder="[&#10;  { &quot;date&quot;: &quot;2025-01-15&quot;, &quot;count&quot;: 42, &quot;total_amount&quot;: 5250.00 },&#10;  { &quot;date&quot;: &quot;2025-01-16&quot;, &quot;count&quot;: 38, &quot;total_amount&quot;: 4890.50 }&#10;]">[]</textarea>
+                </div>
+
+                <div class="button-group triple">
+                    <button class="btn-secondary" onclick="loadSampleData()">Sample Data</button>
+                    <button class="btn-secondary" onclick="downloadSampleCSV()">Sample CSV</button>
+                    <button class="btn-secondary" onclick="downloadSampleJSON()">Sample JSON</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- XML Generation and Preview -->
+        <div class="card">
+            <h2>XML Generation</h2>
+            <div class="info-box">
+                Generate the XML file according to "Comunicazione Transato" format (TRA26)
+            </div>
+
+            <div class="button-group">
+                <button class="btn-primary" onclick="generateXML()">Generate XML</button>
+                <button class="btn-secondary" onclick="downloadXML()">Download XML</button>
+            </div>
+
+            <div id="status"></div>
+
+            <div style="margin-top: var(--space-24);">
+                <h3>XML Preview:</h3>
+                <div class="preview" id="xmlPreview">No XML generated yet</div>
+            </div>
+
+            <div style="margin-top: var(--space-24); background: rgba(33, 128, 141, 0.05); padding: var(--space-16); border-radius: var(--radius-base);">
+                <h3 style="margin-top: 0;">File Information</h3>
+                <table class="summary-table">
+                    <tbody>
+                        <tr>
+                            <td><strong>File Format:</strong></td>
+                            <td>Comunicazione Transato XML (TRA26)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Submission Deadline:</strong></td>
+                            <td>Last business day of following month</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Record Size:</strong></td>
+                            <td>349-350 bytes (fixed-length)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Record Types:</strong></td>
+                            <td>Header (0), Detail (1), Trailer (9)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>SID System:</strong></td>
+                            <td>Data Exchange System (Sistema di Interscambio Dati)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Mandatory from:</strong></td>
+                            <td>January 2026 reporting period</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Set current month as default
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth()).padStart(2, '0');
+        document.getElementById('reportMonth').value = `${year}-${month}`;
+
+        function loadSampleData() {
+            const sampleData = [
+                { "date": "2025-01-15", "count": 42, "total_amount": 5250.00 },
+                { "date": "2025-01-16", "count": 38, "total_amount": 4890.50 },
+                { "date": "2025-01-17", "count": 45, "total_amount": 5620.75 },
+                { "date": "2025-01-18", "count": 41, "total_amount": 5100.25 }
+            ];
+            document.getElementById('transactionData').value = JSON.stringify(sampleData, null, 2);
+            showStatus('Sample data loaded', 'success');
+        }
+
+        function downloadSampleCSV() {
+            const csvContent = `date,count,total_amount
+2025-01-15,42,5250.00
+2025-01-16,38,4890.50
+2025-01-17,45,5620.75
+2025-01-18,41,5100.25`;
+            downloadFile(csvContent, 'sample_transactions.csv', 'text/csv');
+        }
+
+        function downloadSampleJSON() {
+            const jsonContent = JSON.stringify([
+                { "date": "2025-01-15", "count": 42, "total_amount": 5250.00 },
+                { "date": "2025-01-16", "count": 38, "total_amount": 4890.50 },
+                { "date": "2025-01-17", "count": 45, "total_amount": 5620.75 },
+                { "date": "2025-01-18", "count": 41, "total_amount": 5100.25 }
+            ], null, 2);
+            downloadFile(jsonContent, 'sample_transactions.json', 'application/json');
+        }
+
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const content = e.target.result;
+                    const filename = file.name.toLowerCase();
+
+                    if (filename.endsWith('.csv')) {
+                        parseCSV(content);
+                    } else if (filename.endsWith('.json')) {
+                        parseJSON(content);
+                    } else {
+                        showStatus('Unsupported file format. Use CSV or JSON.', 'error');
+                    }
+                } catch (error) {
+                    showStatus(`Error parsing file: ${error.message}`, 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function parseCSV(content) {
+            try {
+                const lines = content.trim().split('\n');
+                if (lines.length < 2) {
+                    throw new Error('CSV must have header and at least one data row');
+                }
+
+                const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+                const dateIdx = findColumnIndex(headers, ['date', 'transaction_date', 'data']);
+                const countIdx = findColumnIndex(headers, ['count', 'transactions', 'numero_operazioni']);
+                const amountIdx = findColumnIndex(headers, ['total_amount', 'amount', 'importo']);
+
+                if (dateIdx === -1 || countIdx === -1 || amountIdx === -1) {
+                    throw new Error('CSV must have columns: date, count, total_amount');
+                }
+
+                const transactions = [];
+                for (let i = 1; i < lines.length; i++) {
+                    const values = lines[i].split(',').map(v => v.trim());
+                    if (values.length <= Math.max(dateIdx, countIdx, amountIdx)) continue;
+
+                    transactions.push({
+                        date: values[dateIdx],
+                        count: parseInt(values[countIdx]),
+                        total_amount: parseFloat(values[amountIdx])
+                    });
+                }
+
+                document.getElementById('transactionData').value = JSON.stringify(transactions, null, 2);
+                showStatus(`CSV parsed: ${transactions.length} transactions loaded`, 'success');
+            } catch (error) {
+                showStatus(`CSV parse error: ${error.message}`, 'error');
+            }
+        }
+
+        function parseJSON(content) {
+            try {
+                const data = JSON.parse(content);
+                if (Array.isArray(data)) {
+                    document.getElementById('transactionData').value = JSON.stringify(data, null, 2);
+                    showStatus(`JSON parsed: ${data.length} transactions loaded`, 'success');
+                } else if (data.transactions && Array.isArray(data.transactions)) {
+                    document.getElementById('transactionData').value = JSON.stringify(data.transactions, null, 2);
+                    showStatus(`JSON parsed: ${data.transactions.length} transactions loaded`, 'success');
+                } else {
+                    throw new Error('JSON must be an array or have "transactions" property');
+                }
+            } catch (error) {
+                showStatus(`JSON parse error: ${error.message}`, 'error');
+            }
+        }
+
+        function findColumnIndex(headers, names) {
+            for (let name of names) {
+                const idx = headers.indexOf(name.toLowerCase());
+                if (idx !== -1) return idx;
+            }
+            return -1;
+        }
+
+        function generateXML() {
+            try {
+                const pspTaxCode = document.getElementById('pspTaxCode').value.trim();
+                const pspVat = document.getElementById('pspVat').value.trim();
+                const merchantTaxCode = document.getElementById('merchantTaxCode').value.trim();
+                const merchantVat = document.getElementById('merchantVat').value.trim();
+                const merchantId = document.getElementById('merchantId').value.trim();
+                const reportMonth = document.getElementById('reportMonth').value;
+                const transactionDataStr = document.getElementById('transactionData').value.trim();
+
+                if (!pspTaxCode || !pspVat || !merchantTaxCode || !merchantVat || !merchantId || !reportMonth) {
+                    throw new Error('Please fill in all required fields');
+                }
+
+                let transactions = [];
+                if (transactionDataStr && transactionDataStr !== '[]') {
+                    transactions = JSON.parse(transactionDataStr);
+                }
+
+                if (!Array.isArray(transactions)) {
+                    throw new Error('Transaction data must be a valid JSON array');
+                }
+
+                const [year, month] = reportMonth.split('-');
+                const fileDate = `${year}${month}01`;
+                const protocol = `TRA26${year}${month}${Math.random().toString().substr(2, 6)}`;
+
+                let xmlContent = '<?xml version="1.0" encoding="UTF-8"?>\n';
+                xmlContent += `<!-- Comunicazione Transato (TRA26) - ${reportMonth} -->\n`;
+                xmlContent += '<ComunicazioneTransato>\n';
+
+                // Header
+                xmlContent += '  <!-- HEADER RECORD -->\n';
+                xmlContent += '  <Record type="0">\n';
+                xmlContent += `    <CodiceFiscalePSP>${pspTaxCode}</CodiceFiscalePSP>\n`;
+                xmlContent += `    <PartitaIVAPSP>${pspVat}</PartitaIVAPSP>\n`;
+                xmlContent += '    <ProgressivoInvio>001</ProgressivoInvio>\n';
+                xmlContent += `    <DataTrasmissione>${fileDate}</DataTrasmissione>\n`;
+                xmlContent += `    <NumeroRecordDetail>${transactions.length}</NumeroRecordDetail>\n`;
+                xmlContent += '    <CodiceErroreRitorno>00</CodiceErroreRitorno>\n';
+                xmlContent += '    <TipoComunicazione>TRA26</TipoComunicazione>\n';
+                xmlContent += `    <NumeroProtocollo>${protocol}</NumeroProtocollo>\n`;
+                xmlContent += '  </Record>\n\n';
+
+                // Detail records
+                let totalTransactions = 0;
+                let totalAmount = 0;
+
+                transactions.forEach((tx, index) => {
+                    xmlContent += '  <!-- DETAIL RECORD -->\n';
+                    xmlContent += '  <Record type="1">\n';
+                    xmlContent += `    <CodiceFiscalePSP>${pspTaxCode}</CodiceFiscalePSP>\n`;
+                    xmlContent += `    <PartitaIVAPSP>${pspVat}</PartitaIVAPSP>\n`;
+                    xmlContent += `    <CodiceFiscaleCedente>${merchantTaxCode}</CodiceFiscaleCedente>\n`;
+                    xmlContent += `    <PartitaIVACedente>${merchantVat}</PartitaIVACedente>\n`;
+                    xmlContent += `    <IdentificativoMerchant>${merchantId}</IdentificativoMerchant>\n`;
+                    xmlContent += `    <DataOperazione>${tx.date.replace(/-/g, '')}</DataOperazione>\n`;
+                    xmlContent += `    <NumeroOperazioni>${String(tx.count).padStart(6, '0')}</NumeroOperazioni>\n`;
+                    xmlContent += `    <ImportoOperazioni>${(tx.total_amount * 100).toFixed(0)}</ImportoOperazioni>\n`;
+                    xmlContent += `    <ProgressivoRecord>${String(index + 1).padStart(5, '0')}</ProgressivoRecord>\n`;
+                    xmlContent += '  </Record>\n\n';
+
+                    totalTransactions += tx.count;
+                    totalAmount += tx.total_amount;
+                });
+
+                // Trailer
+                xmlContent += '  <!-- TRAILER RECORD -->\n';
+                xmlContent += '  <Record type="9">\n';
+                xmlContent += `    <CodiceFiscalePSP>${pspTaxCode}</CodiceFiscalePSP>\n`;
+                xmlContent += `    <PartitaIVAPSP>${pspVat}</PartitaIVAPSP>\n`;
+                xmlContent += `    <NumeroRecordDetail>${transactions.length}</NumeroRecordDetail>\n`;
+                xmlContent += `    <NumeroTotaleOperazioni>${String(totalTransactions).padStart(10, '0')}</NumeroTotaleOperazioni>\n`;
+                xmlContent += `    <ImportoTotaleOperazioni>${(totalAmount * 100).toFixed(0)}</ImportoTotaleOperazioni>\n`;
+                xmlContent += `    <NumeroProtocollo>${protocol}</NumeroProtocollo>\n`;
+                xmlContent += '  </Record>\n';
+
+                xmlContent += '</ComunicazioneTransato>\n';
+
+                window.generatedXML = xmlContent;
+                document.getElementById('xmlPreview').textContent = xmlContent;
+                showStatus(`XML generated: ${transactions.length} days, €${totalAmount.toFixed(2)} total`, 'success');
+
+            } catch (error) {
+                showStatus(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        function downloadXML() {
+            if (!window.generatedXML) {
+                showStatus('Please generate XML first', 'warning');
+                return;
+            }
+
+            const reportMonth = document.getElementById('reportMonth').value;
+            const pspVat = document.getElementById('pspVat').value;
+            const filename = `TRA26_${pspVat}_${reportMonth.replace('-', '')}.xml`;
+
+            downloadFile(window.generatedXML, filename, 'application/xml');
+            showStatus(`File downloaded: ${filename}`, 'success');
+        }
+
+        function showStatus(message, type) {
+            const statusEl = document.getElementById('status');
+            statusEl.innerHTML = `<div class="status ${type}">${message}</div>`;
+            setTimeout(() => {
+                statusEl.innerHTML = '';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARF Creator - Financial Relationships Archive</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #f8fafc;
+            border-bottom: 2px solid #e2e8f0;
+            overflow-x: auto;
+        }
+        
+        .tab {
+            padding: 16px 24px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 14px;
+            font-weight: 500;
+            color: #64748b;
+            white-space: nowrap;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab:hover {
+            background: #e2e8f0;
+            color: #334155;
+        }
+        
+        .tab.active {
+            color: #3b82f6;
+            border-bottom-color: #3b82f6;
+            background: white;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-section {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .form-section h3 {
+            color: #1e293b;
+            margin-bottom: 15px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .form-section h3::before {
+            content: '▸';
+            color: #3b82f6;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 6px;
+        }
+        
+        .form-group label .required {
+            color: #ef4444;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 10px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.2s;
+            background: white;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .form-group small {
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+        
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+        }
+        
+        .btn-secondary {
+            background: #64748b;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #475569;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e2e8f0;
+        }
+        
+        .rapporti-list {
+            margin-top: 20px;
+        }
+        
+        .rapporto-item {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border-left: 4px solid #3b82f6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .rapporto-info {
+            flex: 1;
+        }
+        
+        .rapporto-info strong {
+            color: #1e293b;
+            display: block;
+            margin-bottom: 4px;
+        }
+        
+        .rapporto-info small {
+            color: #64748b;
+            font-size: 12px;
+        }
+        
+        .preview {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            max-height: 400px;
+            overflow: auto;
+            white-space: pre;
+            line-height: 1.4;
+        }
+        
+        .alert {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+        
+        .alert-info {
+            background: #dbeafe;
+            color: #1e40af;
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .alert-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border-left: 4px solid #f59e0b;
+        }
+        
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid #10b981;
+        }
+        
+        .counter {
+            display: inline-block;
+            background: #3b82f6;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏦 ARF Creator</h1>
+            <p>Financial Relationships Archive - Communication Generator for Agenzia delle Entrate</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab(0)">New relationships - Ordinary</button>
+            <button class="tab" onclick="switchTab(1)">New relationships - Extraordinary</button>
+            <button class="tab" onclick="switchTab(2)">Annual balances</button>
+            <button class="tab" onclick="switchTab(3)">Closures - Ordinary</button>
+            <button class="tab" onclick="switchTab(4)">Update/Replacement</button>
+            <button class="tab" onclick="switchTab(5)">Deletion</button>
+        </div>
+        
+        <!-- TAB 0: New relationships - Ordinary -->
+        <div class="tab-content active" id="tab-0">
+            <div class="alert alert-info">
+                <strong>New relationships - Ordinary submission:</strong> Report opening of new relationships in the previous month. Submission in the month following the opening.
+            </div>
+            
+            <div class="form-section">
+                <h3>Record 0 - Header</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Sender tax code <span class="required">*</span></label>
+                        <input type="text" id="nr_ord_cf_inviante" maxlength="16" placeholder="RSSMRA80A01H501U">
+                        <small>16 characters (individuals) or 11 (legal entities)</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Reference year <span class="required">*</span></label>
+                        <input type="text" id="nr_ord_anno" maxlength="4" placeholder="2024">
+                        <small>Year of relationship opening (YYYY)</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Reference month <span class="required">*</span></label>
+                        <input type="text" id="nr_ord_mese" maxlength="2" placeholder="11">
+                        <small>Month of relationship opening (MM)</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Submission number <span class="required">*</span></label>
+                        <input type="number" id="nr_ord_progressivo" value="1" min="1">
+                        <small>Sequential number (1, 2, 3...)</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h3>Relationship <span class="counter" id="nr_ord_count">0</span></h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Relationship ID <span class="required">*</span></label>
+                        <input type="text" id="nr_ord_id_rapporto" maxlength="20" placeholder="CC001234567890">
+                        <small>Unique code (max 20 characters)</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Relationship type <span class="required">*</span></label>
+                        <select id="nr_ord_tipo_rapporto">
+                            <option value="">Select...</option>
+                            <option value="01">01 - Current accounts</option>
+                            <option value="02">02 - Deposits</option>
+                            <option value="03">03 - Asset management</option>
+                            <option value="04">04 - Portfolios</option>
+                            <option value="14">14 - Mortgages</option>
+                            <option value="15">15 - Credit/debit cards (old)</option>
+                            <option value="25">25 - Prepaid cards without IBAN</option>
+                            <option value="26">26 - Debit cards/Bancomat</option>
+                            <option value="27">27 - Corporate credit cards</option>
+                            <option value="30">30 - Regular credit cards</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Opening date <span class="required">*</span></label>
+                        <input type="date" id="nr_ord_data_apertura">
+                        <small>Start date of relationship</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Main activity</label>
+                        <select id="nr_ord_operativita">
+                            <option value="1">1 - Italy</option>
+                            <option value="2">2 - Foreign</option>
+                            <option value="3">3 - Mixed</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h3>Customer data (minimum 1 required)</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Tax code <span class="required">*</span></label>
+                        <input type="text" id="nr_ord_ana_cf" maxlength="16" placeholder="RSSMRA80A01H501U">
+                    </div>
+                    <div class="form-group">
+                        <label>Surname/Company name <span class="required">*</span></label>
+                        <input type="text" id="nr_ord_ana_cognome" maxlength="60" placeholder="ROSSI">
+                    </div>
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" id="nr_ord_ana_nome" maxlength="40" placeholder="MARIO">
+                        <small>Only for individuals</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Role <span class="required">*</span></label>
+                        <select id="nr_ord_ana_ruolo">
+                            <option value="0">0 - Owner/Co-owner</option>
+                            <option value="4">4 - Sole proprietor</option>
+                            <option value="5">5 - Delegate/Proxy</option>
+                            <option value="6">6 - Branch delegate</option>
+                            <option value="7">7 - Beneficial owner</option>
+                            <option value="8">8 - Guaranteed</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Customer data start date <span class="required">*</span></label>
+                        <input type="date" id="nr_ord_ana_data_inizio">
+                    </div>
+                    <div class="form-group">
+                        <label>City/State of birth</label>
+                        <input type="text" id="nr_ord_ana_comune" maxlength="40" placeholder="ROMA">
+                    </div>
+                    <div class="form-group">
+                        <label>Province</label>
+                        <input type="text" id="nr_ord_ana_provincia" maxlength="2" placeholder="RM">
+                        <small>Province code or EE for foreign</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Date of birth</label>
+                        <input type="date" id="nr_ord_ana_data_nascita">
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="btn btn-success" onclick="addRapportoOrdinario()">➕ Add Relationship</button>
+                </div>
+            </div>
+            
+            <div class="rapporti-list" id="nr_ord_list"></div>
+            
+            <div class="actions">
+                <button class="btn btn-primary" onclick="generateFile('nuovi_ord')">📄 Generate ARF File</button>
+                <button class="btn btn-secondary" onclick="previewFile('nuovi_ord')">👁️ Preview</button>
+                <button class="btn btn-danger" onclick="clearRapporti('nuovi_ord')">🗑️ Reset</button>
+            </div>
+        </div>
+        
+        <!-- TAB 1: New relationships - Extraordinary -->
+        <div class="tab-content" id="tab-1">
+            <div class="alert alert-info">
+                <strong>New relationships - Extraordinary submission:</strong> For relationships opened before the previous month. Can include balances up to 10 previous years.
+            </div>
+            
+            <div class="form-section">
+                <h3>Record 0 - Header</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Sender tax code <span class="required">*</span></label>
+                        <input type="text" id="nr_str_cf_inviante" maxlength="16">
+                    </div>
+                    <div class="form-group">
+                        <label>Reference year <span class="required">*</span></label>
+                        <input type="text" id="nr_str_anno" maxlength="4" placeholder="2024">
+                    </div>
+                    <div class="form-group">
+                        <label>Reference month <span class="required">*</span></label>
+                        <input type="text" id="nr_str_mese" maxlength="2" placeholder="11">
+                    </div>
+                    <div class="form-group">
+                        <label>Submission number <span class="required">*</span></label>
+                        <input type="number" id="nr_str_progressivo" value="1" min="1">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h3>Relationship with optional Customer Data and Balances</h3>
+                <div class="alert alert-warning">
+                    You can add "Balances and movements" records for already consolidated years (up to 10 years before submission).
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Relationship ID <span class="required">*</span></label>
+                        <input type="text" id="nr_str_id_rapporto" maxlength="20">
+                    </div>
+                    <div class="form-group">
+                        <label>Relationship type <span class="required">*</span></label>
+                        <select id="nr_str_tipo_rapporto">
+                            <option value="">Select...</option>
+                            <option value="01">01 - Current accounts</option>
+                            <option value="02">02 - Deposits</option>
+                            <option value="03">03 - Asset management</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Opening date <span class="required">*</span></label>
+                        <input type="date" id="nr_str_data_apertura">
+                    </div>
+                    <div class="form-group">
+                        <label>Closing date (if already closed)</label>
+                        <input type="date" id="nr_str_data_chiusura">
+                    </div>
+                </div>
+                
+                <h4 style="margin-top: 20px; color: #1e293b;">Customer Data</h4>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Tax code <span class="required">*</span></label>
+                        <input type="text" id="nr_str_ana_cf" maxlength="16">
+                    </div>
+                    <div class="form-group">
+                        <label>Surname/Company name <span class="required">*</span></label>
+                        <input type="text" id="nr_str_ana_cognome" maxlength="60">
+                    </div>
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" id="nr_str_ana_nome" maxlength="40">
+                    </div>
+                    <div class="form-group">
+                        <label>Role <span class="required">*</span></label>
+                        <select id="nr_str_ana_ruolo">
+                            <option value="0">0 - Owner/Co-owner</option>
+                            <option value="4">4 - Sole proprietor</option>
+                            <option value="5">5 - Delegate/Proxy</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Customer data start date <span class="required">*</span></label>
+                        <input type="date" id="nr_str_ana_data_inizio">
+                    </div>
+                </div>
+                
+                <h4 style="margin-top: 20px; color: #1e293b;">Balances and movements (optional)</h4>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Balance year</label>
+                        <input type="text" id="nr_str_saldi_anno" maxlength="4" placeholder="2023">
+                    </div>
+                    <div class="form-group">
+                        <label>Opening balance (€)</label>
+                        <input type="number" id="nr_str_saldo_iniziale" step="0.01" placeholder="1000.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Closing balance (€)</label>
+                        <input type="number" id="nr_str_saldo_finale" step="0.01" placeholder="5000.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Total debits (€)</label>
+                        <input type="number" id="nr_str_totale_dare" step="0.01" placeholder="10000.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Total credits (€)</label>
+                        <input type="number" id="nr_str_totale_avere" step="0.01" placeholder="14000.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Number of debit operations</label>
+                        <input type="number" id="nr_str_num_dare" placeholder="50">
+                    </div>
+                    <div class="form-group">
+                        <label>Number of credit operations</label>
+                        <input type="number" id="nr_str_num_avere" placeholder="60">
+                    </div>
+                </div>
+                
+                <div class="actions">
+                    <button class="btn btn-success" onclick="addRapportoStraordinario()">➕ Add Relationship</button>
+                </div>
+            </div>
+            
+            <div class="rapporti-list" id="nr_str_list"></div>
+            
+            <div class="actions">
+                <button class="btn btn-primary" onclick="generateFile('nuovi_str')">📄 Generate ARF File</button>
+                <button class="btn btn-secondary" onclick="previewFile('nuovi_str')">👁️ Preview</button>
+                <button class="btn btn-danger" onclick="clearRapporti('nuovi_str')">🗑️ Reset</button>
+            </div>
+        </div>
+        
+        <!-- TAB 2: Annual balances -->
+        <div class="tab-content" id="tab-2">
+            <div class="alert alert-info">
+                <strong>Annual balances:</strong> Annual communication of balances for all active relationships. Deadline: last working day of February. Data consolidation: April 30.
+            </div>
+            
+            <div class="form-section">
+                <h3>Record 0 - Header</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Sender tax code <span class="required">*</span></label>
+                        <input type="text" id="saldi_cf_inviante" maxlength="16">
+                    </div>
+                    <div class="form-group">
+                        <label>Reference year for balances <span class="required">*</span></label>
+                        <input type="text" id="saldi_anno" maxlength="4" placeholder="2023">
+                        <small>Year before submission</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Submission number <span class="required">*</span></label>
+                        <input type="number" id="saldi_progressivo" value="1" min="1">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h3>Balances and movements <span class="counter" id="saldi_count">0</span></h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Relationship ID <span class="required">*</span></label>
+                        <input type="text" id="saldi_id_rapporto" maxlength="20">
+                    </div>
+                    <div class="form-group">
+                        <label>Relationship type <span class="required">*</span></label>
+                        <select id="saldi_tipo_rapporto">
+                            <option value="">Select...</option>
+                            <option value="01">01 - Current accounts</option>
+                            <option value="02">02 - Deposits</option>
+                            <option value="03">03 - Asset management</option>
+                            <option value="04">04 - Portfolios</option>
+                        </select>
+                        <small>Excluded types 8, 11, 13, 16-22, 97, 99</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Opening balance (€) <span class="required">*</span></label>
+                        <input type="number" id="saldi_iniziale" step="0.01" placeholder="1000.00">
+                        <small>Value as of 01/01 of the reference year</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Closing balance (€) <span class="required">*</span></label>
+                        <input type="number" id="saldi_finale" step="0.01" placeholder="5000.00">
+                        <small>Value as of 12/31 of the reference year</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Total debits (€) <span class="required">*</span></label>
+                        <input type="number" id="saldi_dare" step="0.01" placeholder="10000.00">
+                        <small>Sum of withdrawals/outflows</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Total credits (€) <span class="required">*</span></label>
+                        <input type="number" id="saldi_avere" step="0.01" placeholder="14000.00">
+                        <small>Sum of deposits/inflows</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Number of debit operations <span class="required">*</span></label>
+                        <input type="number" id="saldi_num_dare" placeholder="50">
+                    </div>
+                    <div class="form-group">
+                        <label>Number of credit operations <span class="required">*</span></label>
+                        <input type="number" id="saldi_num_avere" placeholder="60">
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="btn btn-success" onclick="addSaldo()">➕ Add Balance</button>
+                </div>
+            </div>
+            
+            <div class="rapporti-list" id="saldi_list"></div>
+            
+            <div class="actions">
+                <button class="btn btn-primary" onclick="generateFile('saldi')">📄 Generate ARF File</button>
+                <button class="btn btn-secondary" onclick="previewFile('saldi')">👁️ Preview</button>
+                <button class="btn btn-danger" onclick="clearRapporti('saldi')">🗑️ Reset</button>
+            </div>
+        </div>
+        
+        <!-- TAB 3: Closures - Ordinary -->
+        <div class="tab-content" id="tab-3">
+            <div class="alert alert-info">
+                <strong>Relationship closures - Ordinary submission:</strong> Report relationship closures in the month following the closure.
+            </div>
+            
+            <div class="form-section">
+                <h3>Record 0 - Header</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Sender tax code <span class="required">*</span></label>
+                        <input type="text" id="chiusure_cf_inviante" maxlength="16">
+                    </div>
+                    <div class="form-group">
+                        <label>Reference year <span class="required">*</span></label>
+                        <input type="text" id="chiusure_anno" maxlength="4" placeholder="2024">
+                    </div>
+                    <div class="form-group">
+                        <label>Reference month <span class="required">*</span></label>
+                        <input type="text" id="chiusure_mese" maxlength="2" placeholder="11">
+                    </div>
+                    <div class="form-group">
+                        <label>Submission number <span class="required">*</span></label>
+                        <input type="number" id="chiusure_progressivo" value="1" min="1">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h3>Relationship to close <span class="counter" id="chiusure_count">0</span></h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Relationship ID <span class="required">*</span></label>
+                        <input type="text" id="chiusure_id_rapporto" maxlength="20">
+                    </div>
+                    <div class="form-group">
+                        <label>Closing date <span class="required">*</span></label>
+                        <input type="date" id="chiusure_data_chiusura">
+                        <small>Must be in the reference month</small>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="btn btn-success" onclick="addChiusura()">➕ Add Closure</button>
+                </div>
+            </div>
+            
+            <div class="rapporti-list" id="chiusure_list"></div>
+            
+            <div class="actions">
+                <button class="btn btn-primary" onclick="generateFile('chiusure')">📄 Generate ARF File</button>
+                <button class="btn btn-secondary" onclick="previewFile('chiusure')">👁️ Preview</button>
+                <button class="btn btn-danger" onclick="clearRapporti('chiusure')">🗑️ Reset</button>
+            </div>
+        </div>
+        
+        <!-- TAB 4: Update/Replacement -->
+        <div class="tab-content" id="tab-4">
+            <div class="alert alert-info">
+                <strong>Relationship update or replacement:</strong> Extraordinary submission only. Completely replaces the relationship (including customer data and balances).
+            </div>
+            
+            <div class="form-section">
+                <h3>Record 0 - Header</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Sender tax code <span class="required">*</span></label>
+                        <input type="text" id="agg_cf_inviante" maxlength="16">
+                    </div>
+                    <div class="form-group">
+                        <label>Submission number <span class="required">*</span></label>
+                        <input type="number" id="agg_progressivo" value="1" min="1">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h3>Relationship to update</h3>
+                <div class="alert alert-warning">
+                    Enter all relationship data (complete customer data + consolidated balances). Previous data will be overwritten.
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Relationship ID <span class="required">*</span></label>
+                        <input type="text" id="agg_id_rapporto" maxlength="20">
+                        <small>ID of the already reported relationship</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Relationship type <span class="required">*</span></label>
+                        <select id="agg_tipo_rapporto">
+                            <option value="">Select...</option>
+                            <option value="01">01 - Current accounts</option>
+                            <option value="02">02 - Deposits</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Opening date <span class="required">*</span></label>
+                        <input type="date" id="agg_data_apertura">
+                    </div>
+                    <div class="form-group">
+                        <label>Closing date (if applicable)</label>
+                        <input type="date" id="agg_data_chiusura">
+                    </div>
+                </div>
+                
+                <h4 style="margin-top: 20px; color: #1e293b;">Complete customer data</h4>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Tax code <span class="required">*</span></label>
+                        <input type="text" id="agg_ana_cf" maxlength="16">
+                    </div>
+                    <div class="form-group">
+                        <label>Surname/Company name <span class="required">*</span></label>
+                        <input type="text" id="agg_ana_cognome" maxlength="60">
+                    </div>
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" id="agg_ana_nome" maxlength="40">
+                    </div>
+                    <div class="form-group">
+                        <label>Role <span class="required">*</span></label>
+                        <select id="agg_ana_ruolo">
+                            <option value="0">0 - Owner/Co-owner</option>
+                            <option value="4">4 - Sole proprietor</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Customer data start date <span class="required">*</span></label>
+                        <input type="date" id="agg_ana_data_inizio">
+                    </div>
+                </div>
+                
+                <div class="actions">
+                    <button class="btn btn-success" onclick="addAggiornamento()">➕ Add Update</button>
+                </div>
+            </div>
+            
+            <div class="rapporti-list" id="agg_list"></div>
+            
+            <div class="actions">
+                <button class="btn btn-primary" onclick="generateFile('aggiornamento')">📄 Generate ARF File</button>
+                <button class="btn btn-secondary" onclick="previewFile('aggiornamento')">👁️ Preview</button>
+                <button class="btn btn-danger" onclick="clearRapporti('aggiornamento')">🗑️ Reset</button>
+            </div>
+        </div>
+        
+        <!-- TAB 5: Deletion -->
+        <div class="tab-content" id="tab-5">
+            <div class="alert alert-info">
+                <strong>Relationship deletion:</strong> To delete incorrectly or duplicate reported relationships. The ID cannot be reused.
+            </div>
+            
+            <div class="form-section">
+                <h3>Record 0 - Header</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Sender tax code <span class="required">*</span></label>
+                        <input type="text" id="canc_cf_inviante" maxlength="16">
+                    </div>
+                    <div class="form-group">
+                        <label>Submission number <span class="required">*</span></label>
+                        <input type="number" id="canc_progressivo" value="1" min="1">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h3>Relationship to delete <span class="counter" id="canc_count">0</span></h3>
+                <div class="alert alert-warning">
+                    ⚠️ The deleted ID cannot be reused. For corrections while keeping the ID, use "Update".
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Relationship ID <span class="required">*</span></label>
+                        <input type="text" id="canc_id_rapporto" maxlength="20">
+                        <small>ID of the relationship to delete</small>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="btn btn-danger" onclick="addCancellazione()">🗑️ Add Deletion</button>
+                </div>
+            </div>
+            
+            <div class="rapporti-list" id="canc_list"></div>
+            
+            <div class="actions">
+                <button class="btn btn-primary" onclick="generateFile('cancellazione')">📄 Generate ARF File</button>
+                <button class="btn btn-secondary" onclick="previewFile('cancellazione')">👁️ Preview</button>
+                <button class="btn btn-danger" onclick="clearRapporti('cancellazione')">🗑️ Reset</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Storage for data
+        const storage = {
+            nuovi_ord: [],
+            nuovi_str: [],
+            saldi: [],
+            chiusure: [],
+            aggiornamento: [],
+            cancellazione: []
+        };
+        
+        // Utility functions
+        function switchTab(index) {
+            document.querySelectorAll('.tab').forEach((tab, i) => {
+                tab.classList.toggle('active', i === index);
+            });
+            document.querySelectorAll('.tab-content').forEach((content, i) => {
+                content.classList.toggle('active', i === index);
+            });
+        }
+        
+        function padLeft(str, len, char = ' ') {
+            str = String(str);
+            return str.length >= len ? str.substring(0, len) : char.repeat(len - str.length) + str;
+        }
+        
+        function padRight(str, len, char = ' ') {
+            str = String(str);
+            return str.length >= len ? str.substring(0, len) : str + char.repeat(len - str.length);
+        }
+        
+        function normalizeASCII(str) {
+            const map = {
+                'À': 'A', 'Á': 'A', 'Â': 'A', 'Ã': 'A', 'Ä': 'A', 'Å': 'A',
+                'È': 'E', 'É': 'E', 'Ê': 'E', 'Ë': 'E',
+                'Ì': 'I', 'Í': 'I', 'Î': 'I', 'Ï': 'I',
+                'Ò': 'O', 'Ó': 'O', 'Ô': 'O', 'Õ': 'O', 'Ö': 'O',
+                'Ù': 'U', 'Ú': 'U', 'Û': 'U', 'Ü': 'U',
+                'Ł': 'L', 'Ą': 'A', 'Ć': 'C', 'Ę': 'E', 'Ń': 'N', 'Ó': 'O', 'Ś': 'S', 'Ź': 'Z', 'Ż': 'Z',
+                'ł': 'L', 'ą': 'A', 'ć': 'C', 'ę': 'E', 'ń': 'N', 'ó': 'O', 'ś': 'S', 'ź': 'Z', 'ż': 'Z'
+            };
+            return str.toUpperCase().split('').map(c => map[c] || c).join('').replace(/[^\x20-\x60]/g, ' ');
+        }
+        
+        function formatDate(dateStr) {
+            if (!dateStr) return padRight('', 8);
+            const d = new Date(dateStr);
+            const day = padLeft(d.getDate(), 2, '0');
+            const month = padLeft(d.getMonth() + 1, 2, '0');
+            const year = d.getFullYear();
+            return day + month + year;
+        }
+        
+        function formatAmount(amount) {
+            if (amount === null || amount === undefined || amount === '') return padLeft('', 15);
+            const num = Math.trunc(parseFloat(amount));
+            const sign = num < 0 ? '-' : '';
+            const abs = Math.abs(num).toString();
+            return padLeft(sign + abs, 15);
+        }
+        
+        // Record generators
+        function generateRecord0(tipo, data) {
+            let rec = padRight('0', 1); // Record type
+            rec += padRight(normalizeASCII(data.cfInviante || ''), 16); // Sender tax code
+            rec += padLeft(data.progressivo || '1', 5, '0'); // Sequential
+            
+            if (tipo === 'saldi') {
+                rec += padRight('1', 1); // Submission type: 1=Ordinary
+                rec += padRight('3', 1); // Communication type: 3=Annual balances
+            } else if (tipo === 'nuovi_ord') {
+                rec += padRight('1', 1); // Ordinary
+                rec += padRight('1', 1); // New relationships
+            } else if (tipo === 'nuovi_str') {
+                rec += padRight('2', 1); // Extraordinary
+                rec += padRight('1', 1); // New relationships
+            } else if (tipo === 'chiusure') {
+                rec += padRight('1', 1); // Ordinary
+                rec += padRight('5', 1); // Closures
+            } else if (tipo === 'aggiornamento') {
+                rec += padRight('2', 1); // Extraordinary
+                rec += padRight('2', 1); // Update/Replacement
+            } else if (tipo === 'cancellazione') {
+                rec += padRight('2', 1); // Extraordinary
+                rec += padRight('4', 1); // Deletion
+            }
+            
+            rec += padRight(data.anno || '', 4); // Reference year
+            rec += padRight(data.mese || '', 2); // Reference month
+            rec += padRight('', 16); // Merged company tax code
+            rec += padRight('', 8); // Generalized closing date
+            rec += padRight('', 60); // Filler
+            rec += padRight('', 283); // Spaces
+            
+            return rec.substring(0, 398);
+        }
+        
+        function generateRecordRapporto(data) {
+            let rec = padRight('R', 1); // Record type
+            rec += padRight(normalizeASCII(data.idRapporto || ''), 20); // Relationship ID
+            rec += padRight(data.tipoRapporto || '', 2); // Relationship type
+            rec += formatDate(data.dataApertura); // Opening date
+            rec += formatDate(data.dataChiusura); // Closing date
+            rec += padRight(data.operativita || '1', 1); // Main activity
+            rec += padRight('', 366); // Spaces
+            
+            return rec.substring(0, 398);
+        }
+        
+        function generateRecordAnagrafica(data, progressivo = 1) {
+            let rec = padRight('A', 1); // Record type
+            rec += padRight(normalizeASCII(data.idRapporto || ''), 20); // Relationship ID
+            rec += padLeft(progressivo, 3, '0'); // Customer data sequential
+            rec += padRight(normalizeASCII(data.cf || ''), 16); // Tax code
+            rec += padRight(normalizeASCII(data.cognome || ''), 60); // Surname/Company name
+            rec += padRight(normalizeASCII(data.nome || ''), 40); // Name
+            rec += padRight('', 2); // Gender
+            rec += formatDate(data.dataNascita); // Date of birth
+            rec += padRight(normalizeASCII(data.comune || ''), 40); // City of birth
+            rec += padRight(normalizeASCII(data.provincia || ''), 2); // Province
+            rec += padRight(data.ruolo || '0', 1); // Role
+            rec += formatDate(data.dataInizio); // Start date
+            rec += formatDate(data.dataFine); // End date
+            rec += padRight('', 205); // Spaces
+            
+            return rec.substring(0, 398);
+        }
+        
+        function generateRecordSaldi(data) {
+            let rec = padRight('S', 1); // Record type
+            rec += padRight(normalizeASCII(data.idRapporto || ''), 20); // Relationship ID
+            rec += padRight(data.tipoRapporto || '', 2); // Relationship type
+            rec += padRight(data.anno || '', 4); // Reference year
+            rec += formatAmount(data.saldoIniziale); // Opening balance
+            rec += formatAmount(data.saldoFinale); // Closing balance
+            rec += formatAmount(data.totaleDare); // Total debits
+            rec += formatAmount(data.totaleAvere); // Total credits
+            rec += padLeft(data.numDare || '0', 6, '0'); // Number of debit operations
+            rec += padLeft(data.numAvere || '0', 6, '0'); // Number of credit operations
+            rec += padRight('', 320); // Spaces
+            
+            return rec.substring(0, 398);
+        }
+        
+        function generateRecord9(counts) {
+            let rec = padRight('9', 1); // Record type
+            rec += padLeft(counts.totale || 0, 9, '0'); // Total records
+            rec += padLeft(counts.rapporti || 0, 9, '0'); // Relationship records
+            rec += padLeft(counts.anagrafiche || 0, 9, '0'); // Customer data records
+            rec += padLeft(counts.saldi || 0, 9, '0'); // Balance records
+            rec += padLeft(counts.cambio || 0, 9, '0'); // ID change records
+            rec += padRight('', 353); // Spaces
+            
+            return rec.substring(0, 398);
+        }
+        
+        // Add functions
+        function addRapportoOrdinario() {
+            const data = {
+                cfInviante: document.getElementById('nr_ord_cf_inviante').value,
+                anno: document.getElementById('nr_ord_anno').value,
+                mese: document.getElementById('nr_ord_mese').value,
+                progressivo: document.getElementById('nr_ord_progressivo').value,
+                idRapporto: document.getElementById('nr_ord_id_rapporto').value,
+                tipoRapporto: document.getElementById('nr_ord_tipo_rapporto').value,
+                dataApertura: document.getElementById('nr_ord_data_apertura').value,
+                operativita: document.getElementById('nr_ord_operativita').value,
+                anagrafica: {
+                    cf: document.getElementById('nr_ord_ana_cf').value,
+                    cognome: document.getElementById('nr_ord_ana_cognome').value,
+                    nome: document.getElementById('nr_ord_ana_nome').value,
+                    ruolo: document.getElementById('nr_ord_ana_ruolo').value,
+                    dataInizio: document.getElementById('nr_ord_ana_data_inizio').value,
+                    comune: document.getElementById('nr_ord_ana_comune').value,
+                    provincia: document.getElementById('nr_ord_ana_provincia').value,
+                    dataNascita: document.getElementById('nr_ord_ana_data_nascita').value
+                }
+            };
+            
+            if (!data.idRapporto || !data.tipoRapporto || !data.anagrafica.cf) {
+                alert('Please fill in the required fields!');
+                return;
+            }
+            
+            storage.nuovi_ord.push(data);
+            updateList('nuovi_ord');
+            document.getElementById('nr_ord_count').textContent = storage.nuovi_ord.length;
+            
+            // Clear customer data fields
+            document.getElementById('nr_ord_id_rapporto').value = '';
+            document.getElementById('nr_ord_ana_cf').value = '';
+            document.getElementById('nr_ord_ana_cognome').value = '';
+            document.getElementById('nr_ord_ana_nome').value = '';
+        }
+        
+        function addRapportoStraordinario() {
+            const saldiAnno = document.getElementById('nr_str_saldi_anno').value;
+            const saldi = saldiAnno ? {
+                anno: saldiAnno,
+                saldoIniziale: document.getElementById('nr_str_saldo_iniziale').value,
+                saldoFinale: document.getElementById('nr_str_saldo_finale').value,
+                totaleDare: document.getElementById('nr_str_totale_dare').value,
+                totaleAvere: document.getElementById('nr_str_totale_avere').value,
+                numDare: document.getElementById('nr_str_num_dare').value,
+                numAvere: document.getElementById('nr_str_num_avere').value
+            } : null;
+            
+            const data = {
+                cfInviante: document.getElementById('nr_str_cf_inviante').value,
+                anno: document.getElementById('nr_str_anno').value,
+                mese: document.getElementById('nr_str_mese').value,
+                progressivo: document.getElementById('nr_str_progressivo').value,
+                idRapporto: document.getElementById('nr_str_id_rapporto').value,
+                tipoRapporto: document.getElementById('nr_str_tipo_rapporto').value,
+                dataApertura: document.getElementById('nr_str_data_apertura').value,
+                dataChiusura: document.getElementById('nr_str_data_chiusura').value,
+                anagrafica: {
+                    cf: document.getElementById('nr_str_ana_cf').value,
+                    cognome: document.getElementById('nr_str_ana_cognome').value,
+                    nome: document.getElementById('nr_str_ana_nome').value,
+                    ruolo: document.getElementById('nr_str_ana_ruolo').value,
+                    dataInizio: document.getElementById('nr_str_ana_data_inizio').value
+                },
+                saldi: saldi
+            };
+            
+            if (!data.idRapporto || !data.anagrafica.cf) {
+                alert('Please fill in the required fields!');
+                return;
+            }
+            
+            storage.nuovi_str.push(data);
+            updateList('nuovi_str');
+            
+            // Clear fields
+            document.getElementById('nr_str_id_rapporto').value = '';
+            document.getElementById('nr_str_ana_cf').value = '';
+        }
+        
+        function addSaldo() {
+            const data = {
+                cfInviante: document.getElementById('saldi_cf_inviante').value,
+                anno: document.getElementById('saldi_anno').value,
+                progressivo: document.getElementById('saldi_progressivo').value,
+                idRapporto: document.getElementById('saldi_id_rapporto').value,
+                tipoRapporto: document.getElementById('saldi_tipo_rapporto').value,
+                saldoIniziale: document.getElementById('saldi_iniziale').value,
+                saldoFinale: document.getElementById('saldi_finale').value,
+                totaleDare: document.getElementById('saldi_dare').value,
+                totaleAvere: document.getElementById('saldi_avere').value,
+                numDare: document.getElementById('saldi_num_dare').value,
+                numAvere: document.getElementById('saldi_num_avere').value
+            };
+            
+            if (!data.idRapporto || !data.tipoRapporto) {
+                alert('Please fill in the required fields!');
+                return;
+            }
+            
+            storage.saldi.push(data);
+            updateList('saldi');
+            document.getElementById('saldi_count').textContent = storage.saldi.length;
+            
+            // Clear fields
+            document.getElementById('saldi_id_rapporto').value = '';
+            document.getElementById('saldi_iniziale').value = '';
+            document.getElementById('saldi_finale').value = '';
+        }
+        
+        function addChiusura() {
+            const data = {
+                cfInviante: document.getElementById('chiusure_cf_inviante').value,
+                anno: document.getElementById('chiusure_anno').value,
+                mese: document.getElementById('chiusure_mese').value,
+                progressivo: document.getElementById('chiusure_progressivo').value,
+                idRapporto: document.getElementById('chiusure_id_rapporto').value,
+                dataChiusura: document.getElementById('chiusure_data_chiusura').value
+            };
+            
+            if (!data.idRapporto || !data.dataChiusura) {
+                alert('Please fill in the required fields!');
+                return;
+            }
+            
+            storage.chiusure.push(data);
+            updateList('chiusure');
+            document.getElementById('chiusure_count').textContent = storage.chiusure.length;
+            
+            document.getElementById('chiusure_id_rapporto').value = '';
+        }
+        
+        function addAggiornamento() {
+            const data = {
+                cfInviante: document.getElementById('agg_cf_inviante').value,
+                progressivo: document.getElementById('agg_progressivo').value,
+                idRapporto: document.getElementById('agg_id_rapporto').value,
+                tipoRapporto: document.getElementById('agg_tipo_rapporto').value,
+                dataApertura: document.getElementById('agg_data_apertura').value,
+                dataChiusura: document.getElementById('agg_data_chiusura').value,
+                anagrafica: {
+                    cf: document.getElementById('agg_ana_cf').value,
+                    cognome: document.getElementById('agg_ana_cognome').value,
+                    nome: document.getElementById('agg_ana_nome').value,
+                    ruolo: document.getElementById('agg_ana_ruolo').value,
+                    dataInizio: document.getElementById('agg_ana_data_inizio').value
+                }
+            };
+            
+            if (!data.idRapporto || !data.anagrafica.cf) {
+                alert('Please fill in the required fields!');
+                return;
+            }
+            
+            storage.aggiornamento.push(data);
+            updateList('aggiornamento');
+            
+            document.getElementById('agg_id_rapporto').value = '';
+        }
+        
+        function addCancellazione() {
+            const data = {
+                cfInviante: document.getElementById('canc_cf_inviante').value,
+                progressivo: document.getElementById('canc_progressivo').value,
+                idRapporto: document.getElementById('canc_id_rapporto').value
+            };
+            
+            if (!data.idRapporto) {
+                alert('Please enter the relationship ID!');
+                return;
+            }
+            
+            storage.cancellazione.push(data);
+            updateList('cancellazione');
+            document.getElementById('canc_count').textContent = storage.cancellazione.length;
+            
+            document.getElementById('canc_id_rapporto').value = '';
+        }
+        
+        function updateList(tipo) {
+            const list = document.getElementById(tipo + '_list');
+            if (!list) return;
+            
+            list.innerHTML = '';
+            
+            storage[tipo].forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'rapporto-item';
+                div.innerHTML = `
+                    <div class="rapporto-info">
+                        <strong>Relationship ${index + 1}: ${item.idRapporto || 'ID not specified'}</strong>
+                        <small>${item.tipoRapporto ? 'Type: ' + item.tipoRapporto : ''} ${item.dataApertura ? '| Opening: ' + item.dataApertura : ''}</small>
+                    </div>
+                    <button class="btn btn-danger" onclick="removeItem('${tipo}', ${index})">🗑️ Delete</button>
+                `;
+                list.appendChild(div);
+            });
+        }
+        
+        function removeItem(tipo, index) {
+            storage[tipo].splice(index, 1);
+            updateList(tipo);
+            
+            const counter = document.getElementById(tipo.replace('_', '_') + '_count');
+            if (counter) counter.textContent = storage[tipo].length;
+        }
+        
+        function clearRapporti(tipo) {
+            if (confirm('Are you sure you want to delete all data?')) {
+                storage[tipo] = [];
+                updateList(tipo);
+                
+                const counter = document.getElementById(tipo + '_count');
+                if (counter) counter.textContent = '0';
+            }
+        }
+        
+        function generateFile(tipo) {
+            if (storage[tipo].length === 0 && tipo !== 'saldi') {
+                alert('No records to generate!');
+                return;
+            }
+            
+            let lines = [];
+            let counts = { totale: 0, rapporti: 0, anagrafiche: 0, saldi: 0, cambio: 0 };
+            
+            // Record 0
+            const firstItem = storage[tipo][0] || {};
+            lines.push(generateRecord0(tipo, firstItem));
+            counts.totale++;
+            
+            // Detail records
+            storage[tipo].forEach(item => {
+                if (tipo === 'saldi') {
+                    const saldoRec = generateRecordSaldi({
+                        idRapporto: item.idRapporto,
+                        tipoRapporto: item.tipoRapporto,
+                        anno: item.anno,
+                        saldoIniziale: item.saldoIniziale,
+                        saldoFinale: item.saldoFinale,
+                        totaleDare: item.totaleDare,
+                        totaleAvere: item.totaleAvere,
+                        numDare: item.numDare,
+                        numAvere: item.numAvere
+                    });
+                    lines.push(saldoRec);
+                    counts.saldi++;
+                    counts.totale++;
+                } else if (tipo === 'chiusure') {
+                    const rappRec = generateRecordRapporto({
+                        idRapporto: item.idRapporto,
+                        dataChiusura: item.dataChiusura
+                    });
+                    lines.push(rappRec);
+                    counts.rapporti++;
+                    counts.totale++;
+                } else if (tipo === 'cancellazione') {
+                    const rappRec = generateRecordRapporto({
+                        idRapporto: item.idRapporto
+                    });
+                    lines.push(rappRec);
+                    counts.rapporti++;
+                    counts.totale++;
+                } else if (tipo.includes('nuovi') || tipo === 'aggiornamento') {
+                    // Relationship Record
+                    const rappRec = generateRecordRapporto({
+                        idRapporto: item.idRapporto,
+                        tipoRapporto: item.tipoRapporto,
+                        dataApertura: item.dataApertura,
+                        dataChiusura: item.dataChiusura,
+                        operativita: item.operativita
+                    });
+                    lines.push(rappRec);
+                    counts.rapporti++;
+                    counts.totale++;
+                    
+                    // Customer Data Record
+                    if (item.anagrafica) {
+                        const anaRec = generateRecordAnagrafica({
+                            idRapporto: item.idRapporto,
+                            ...item.anagrafica
+                        }, 1);
+                        lines.push(anaRec);
+                        counts.anagrafiche++;
+                        counts.totale++;
+                    }
+                    
+                    // Balance Record (for extraordinary)
+                    if (item.saldi) {
+                        const saldiRec = generateRecordSaldi({
+                            idRapporto: item.idRapporto,
+                            tipoRapporto: item.tipoRapporto,
+                            ...item.saldi
+                        });
+                        lines.push(saldiRec);
+                        counts.saldi++;
+                        counts.totale++;
+                    }
+                }
+            });
+            
+            // Record 9
+            lines.push(generateRecord9(counts));
+            counts.totale++;
+            
+            // Download
+            const content = lines.join('\r\n') + '\r\n';
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ARF_${tipo}_${new Date().getTime()}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            alert(`✅ File generated successfully!\n\nTotal records: ${counts.totale}\nRelationships: ${counts.rapporti}\nCustomer data: ${counts.anagrafiche}\nBalances: ${counts.saldi}`);
+        }
+        
+        function previewFile(tipo) {
+            if (storage[tipo].length === 0) {
+                alert('No records to preview!');
+                return;
+            }
+            
+            let lines = [];
+            let counts = { totale: 0, rapporti: 0, anagrafiche: 0, saldi: 0 };
+            
+            const firstItem = storage[tipo][0] || {};
+            lines.push(generateRecord0(tipo, firstItem));
+            counts.totale++;
+            
+            storage[tipo].slice(0, 5).forEach(item => {
+                if (tipo === 'saldi') {
+                    lines.push(generateRecordSaldi(item));
+                    counts.saldi++;
+                    counts.totale++;
+                } else if (tipo === 'chiusure' || tipo === 'cancellazione') {
+                    lines.push(generateRecordRapporto(item));
+                    counts.rapporti++;
+                    counts.totale++;
+                } else {
+                    lines.push(generateRecordRapporto(item));
+                    counts.rapporti++;
+                    counts.totale++;
+                    
+                    if (item.anagrafica) {
+                        lines.push(generateRecordAnagrafica({ idRapporto: item.idRapporto, ...item.anagrafica }, 1));
+                        counts.anagrafiche++;
+                        counts.totale++;
+                    }
+                }
+            });
+            
+            lines.push(generateRecord9(counts));
+            
+            const preview = lines.map((line, i) => `${String(i + 1).padStart(3, '0')}: ${line}`).join('\n');
+            
+            const win = window.open('', 'Preview ARF', 'width=900,height=600');
+            win.document.write(`
+                <html>
+                <head>
+                    <title>Preview ARF - ${tipo}</title>
+                    <style>
+                        body { font-family: 'Courier New', monospace; font-size: 11px; padding: 20px; background: #1e293b; color: #e2e8f0; }
+                        pre { white-space: pre; line-height: 1.4; }
+                    </style>
+                </head>
+                <body>
+                    <h2 style="color: #3b82f6;">ARF file preview - ${tipo}</h2>
+                    <p>Showing first ${Math.min(storage[tipo].length, 5)} records...</p>
+                    <pre>${preview}</pre>
+                </body>
+                </html>
+            `);
+        }
+    </script>
+</body>
+</html>

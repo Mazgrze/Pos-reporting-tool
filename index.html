@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Italian Financial Reporting Tools</title>
+    <style>
+        :root {
+            --color-white: rgba(255, 255, 255, 1);
+            --color-cream-50: rgba(252, 252, 249, 1);
+            --color-cream-100: rgba(255, 255, 253, 1);
+            --color-gray-300: rgba(167, 169, 169, 1);
+            --color-slate-500: rgba(98, 108, 113, 1);
+            --color-slate-900: rgba(19, 52, 59, 1);
+            --color-teal-500: rgba(33, 128, 141, 1);
+            --color-teal-600: rgba(29, 116, 128, 1);
+            --color-blue-500: rgba(59, 130, 246, 1);
+            --color-blue-600: rgba(37, 99, 235, 1);
+            --color-red-500: rgba(192, 21, 47, 1);
+
+            --space-4: 4px;
+            --space-8: 8px;
+            --space-12: 12px;
+            --space-16: 16px;
+            --space-20: 20px;
+            --space-24: 24px;
+            --space-32: 32px;
+            --space-40: 40px;
+            --space-48: 48px;
+
+            --radius-base: 8px;
+            --radius-lg: 12px;
+
+            --font-size-base: 14px;
+            --font-size-lg: 16px;
+            --font-size-xl: 18px;
+            --font-size-2xl: 20px;
+            --font-size-3xl: 24px;
+            --font-size-4xl: 28px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--color-cream-50);
+            color: var(--color-slate-900);
+        }
+
+        body {
+            padding: var(--space-24);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            margin-bottom: var(--space-40);
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0 0 var(--space-16) 0;
+            font-size: var(--font-size-4xl);
+            font-weight: 600;
+            color: var(--color-slate-900);
+        }
+
+        .header p {
+            margin: 0;
+            color: var(--color-slate-500);
+            font-size: var(--font-size-lg);
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: var(--space-32);
+            margin-bottom: var(--space-40);
+        }
+
+        @media (max-width: 900px) {
+            .tools-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .tool-card {
+            background: var(--color-cream-100);
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(94, 82, 64, 0.12);
+            padding: var(--space-32);
+            transition: all 150ms ease;
+            cursor: pointer;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-color: rgba(94, 82, 64, 0.2);
+        }
+
+        .tool-card h2 {
+            margin: 0 0 var(--space-16) 0;
+            font-size: var(--font-size-2xl);
+            font-weight: 600;
+            color: var(--color-slate-900);
+        }
+
+        .tool-card p {
+            margin: 0 0 var(--space-24) 0;
+            color: var(--color-slate-500);
+            font-size: var(--font-size-base);
+            line-height: 1.5;
+        }
+
+        .tool-card .link {
+            display: inline-block;
+            padding: var(--space-12) var(--space-20);
+            background: var(--color-teal-500);
+            color: var(--color-white);
+            text-decoration: none;
+            border-radius: var(--radius-base);
+            font-weight: 500;
+            transition: all 150ms ease;
+        }
+
+        .tool-card .link:hover {
+            background: var(--color-teal-600);
+        }
+
+        .tool-card .link.blue {
+            background: var(--color-blue-500);
+        }
+
+        .tool-card .link.blue:hover {
+            background: var(--color-blue-600);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: var(--space-40);
+            padding-top: var(--space-24);
+            border-top: 1px solid rgba(94, 82, 64, 0.12);
+            color: var(--color-slate-500);
+            font-size: var(--font-size-base);
+        }
+
+        .info-box {
+            background: rgba(33, 128, 141, 0.08);
+            border-left: 3px solid var(--color-teal-500);
+            padding: var(--space-16);
+            margin-bottom: var(--space-24);
+            border-radius: var(--radius-base);
+            font-size: var(--font-size-base);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🇮🇹 Italian Financial Reporting Tools</h1>
+            <p>Comprehensive suite of tools for generating and validating financial reports for Agenzia delle Entrate</p>
+        </div>
+
+        <div class="info-box">
+            <strong>Welcome!</strong> This platform provides tools for Italian financial reporting requirements. 
+            Select the tool you need from the options below to generate the required reports for Agenzia delle Entrate.
+        </div>
+
+        <div class="tools-grid">
+            <!-- POS Transaction Reporter Card -->
+            <div class="tool-card" onclick="window.location.href='pos_reporting.html'">
+                <h2>🇮🇹 Italy POS Transaction Reporter</h2>
+                <p>Generate and validate XML transaction reports for Agenzia delle Entrate (SID System). This tool helps you create TRA26 format reports for POS transactions, including configuration, transaction data upload, and XML generation.</p>
+                <a href="pos_reporting.html" class="link">Open POS Reporter →</a>
+            </div>
+
+            <!-- ARF Creator Card -->
+            <div class="tool-card" onclick="window.location.href='arf.html'">
+                <h2>🏦 ARF Creator</h2>
+                <p>Financial Relationships Archive - Communication Generator for Agenzia delle Entrate. This comprehensive tool supports various ARF reporting types including new relationships, annual balances, closures, updates, and deletions.</p>
+                <a href="arf.html" class="link blue">Open ARF Creator →</a>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Italian Financial Reporting Tools | For compliance with Agenzia delle Entrate requirements</p>
+        </div>
+    </div>
+</body>
+</html>
