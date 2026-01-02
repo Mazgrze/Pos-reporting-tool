@@ -48,6 +48,42 @@
             padding: 30px;
         }
 
+        .input-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px 20px;
+            background: #e2e8f0;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #4a5568;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            background: #cbd5e0;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .input-panel {
+            display: none;
+        }
+
+        .input-panel.active {
+            display: block;
+        }
+
         .upload-section {
             border: 3px dashed #cbd5e0;
             border-radius: 8px;
@@ -280,6 +316,58 @@
             background: #cbd5e0;
         }
 
+        .text-input-section {
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            background: #f8fafc;
+        }
+
+        .text-input-section textarea {
+            width: 100%;
+            min-height: 300px;
+            padding: 15px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            resize: vertical;
+            background: white;
+        }
+
+        .text-input-section textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .text-input-hint {
+            color: #718096;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .text-input-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .clear-text-btn {
+            background: #e2e8f0;
+            color: #4a5568;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .clear-text-btn:hover {
+            background: #cbd5e0;
+        }
+
         .loading {
             display: none;
             text-align: center;
@@ -322,17 +410,52 @@
         </div>
 
         <div class="content">
-            <div class="upload-section" id="uploadSection">
-                <div class="upload-icon">📁</div>
-                <div class="upload-text">Drop your ARF XML file here or click to browse</div>
-                <div class="upload-hint">Supported format: .xml (ARF specification)</div>
-                <input type="file" id="fileInput" accept=".xml">
+            <div class="input-tabs">
+                <button class="tab-btn active" id="tabFile">📁 XML File</button>
+                <button class="tab-btn" id="tabText">📝 ARF Number</button>
+                <button class="tab-btn" id="tabArfFile">📄 ARF Number File</button>
             </div>
 
-            <div class="file-info" id="fileInfo">
-                <div class="file-name" id="fileName"></div>
-                <div class="file-size" id="fileSize"></div>
-                <button class="validate-btn" id="validateBtn">Validate File</button>
+            <div class="input-panel active" id="panelFile">
+                <div class="upload-section" id="uploadSection">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">Drop your ARF XML file here or click to browse</div>
+                    <div class="upload-hint">Supported format: .xml (ARF specification)</div>
+                    <input type="file" id="fileInput" accept=".xml">
+                </div>
+
+                <div class="file-info" id="fileInfo">
+                    <div class="file-name" id="fileName"></div>
+                    <div class="file-size" id="fileSize"></div>
+                    <button class="validate-btn" id="validateBtn">Validate File</button>
+                </div>
+            </div>
+
+            <div class="input-panel" id="panelText">
+                <div class="text-input-section">
+                    <div class="text-input-hint">Enter your ARF number below for validation:</div>
+                    <input type="text" id="textInput" placeholder="Enter ARF number (e.g., A12345678901234567890)"
+                           style="width: 100%; padding: 15px; border: 1px solid #cbd5e0; border-radius: 6px; font-family: 'Courier New', monospace; font-size: 16px; background: white;">
+                    <div class="text-input-actions">
+                        <button class="clear-text-btn" id="clearTextBtn">Clear</button>
+                        <button class="validate-btn active" id="validateTextBtn">Validate ARF Number</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-panel" id="panelArfFile">
+                <div class="upload-section" id="arfUploadSection">
+                    <div class="upload-icon">📄</div>
+                    <div class="upload-text">Drop your ARF number text file here or click to browse</div>
+                    <div class="upload-hint">Supported format: .txt (one ARF number per line)</div>
+                    <input type="file" id="arfFileInput" accept=".txt">
+                </div>
+
+                <div class="file-info" id="arfFileInfo">
+                    <div class="file-name" id="arfFileName"></div>
+                    <div class="file-size" id="arfFileSize"></div>
+                    <button class="validate-btn" id="validateArfFileBtn">Validate ARF Numbers</button>
+                </div>
             </div>
 
             <div class="loading" id="loading">
@@ -373,8 +496,25 @@
         const resultsContent = document.getElementById('resultsContent');
         const fileDetails = document.getElementById('fileDetails');
         const clearBtn = document.getElementById('clearBtn');
+        const tabFile = document.getElementById('tabFile');
+        const tabText = document.getElementById('tabText');
+        const tabArfFile = document.getElementById('tabArfFile');
+        const panelFile = document.getElementById('panelFile');
+        const panelText = document.getElementById('panelText');
+        const panelArfFile = document.getElementById('panelArfFile');
+        const textInput = document.getElementById('textInput');
+        const validateTextBtn = document.getElementById('validateTextBtn');
+        const clearTextBtn = document.getElementById('clearTextBtn');
+        const arfUploadSection = document.getElementById('arfUploadSection');
+        const arfFileInput = document.getElementById('arfFileInput');
+        const arfFileInfo = document.getElementById('arfFileInfo');
+        const arfFileName = document.getElementById('arfFileName');
+        const arfFileSize = document.getElementById('arfFileSize');
+        const validateArfFileBtn = document.getElementById('validateArfFileBtn');
 
         let currentFile = null;
+        let currentArfFile = null;
+        let currentInputMode = 'file';
 
         // File upload handlers
         uploadSection.addEventListener('click', () => fileInput.click());
@@ -402,6 +542,402 @@
                 handleFile(e.target.files[0]);
             }
         });
+
+        // Tab switching
+        tabFile.addEventListener('click', () => {
+            currentInputMode = 'file';
+            tabFile.classList.add('active');
+            tabText.classList.remove('active');
+            tabArfFile.classList.remove('active');
+            panelFile.classList.add('active');
+            panelText.classList.remove('active');
+            panelArfFile.classList.remove('active');
+            resultsSection.classList.remove('active');
+        });
+
+        tabText.addEventListener('click', () => {
+            currentInputMode = 'text';
+            tabText.classList.add('active');
+            tabFile.classList.remove('active');
+            tabArfFile.classList.remove('active');
+            panelText.classList.add('active');
+            panelFile.classList.remove('active');
+            panelArfFile.classList.remove('active');
+            resultsSection.classList.remove('active');
+        });
+
+        tabArfFile.addEventListener('click', () => {
+            currentInputMode = 'arfFile';
+            tabArfFile.classList.add('active');
+            tabFile.classList.remove('active');
+            tabText.classList.remove('active');
+            panelArfFile.classList.add('active');
+            panelFile.classList.remove('active');
+            panelText.classList.remove('active');
+            resultsSection.classList.remove('active');
+        });
+
+        // ARF file upload handlers
+        arfUploadSection.addEventListener('click', () => arfFileInput.click());
+
+        arfUploadSection.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            arfUploadSection.classList.add('dragover');
+        });
+
+        arfUploadSection.addEventListener('dragleave', () => {
+            arfUploadSection.classList.remove('dragover');
+        });
+
+        arfUploadSection.addEventListener('drop', (e) => {
+            e.preventDefault();
+            arfUploadSection.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleArfFile(files[0]);
+            }
+        });
+
+        arfFileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleArfFile(e.target.files[0]);
+            }
+        });
+
+        function handleArfFile(file) {
+            if (!file.name.toLowerCase().endsWith('.txt')) {
+                showError('Please select a valid text file (.txt extension required)');
+                return;
+            }
+
+            currentArfFile = file;
+            arfFileName.textContent = file.name;
+            arfFileSize.textContent = formatFileSize(file.size);
+            arfFileInfo.classList.add('active');
+            validateArfFileBtn.classList.add('active');
+            resultsSection.classList.remove('active');
+        }
+
+        validateArfFileBtn.addEventListener('click', validateArfFile);
+
+        async function validateArfFile() {
+            if (!currentArfFile) return;
+
+            loading.classList.add('active');
+            arfFileInfo.classList.remove('active');
+            resultsSection.classList.remove('active');
+
+            // Simulate processing delay for better UX
+            await new Promise(resolve => setTimeout(resolve, 500));
+
+            try {
+                const content = await readFile(currentArfFile);
+                const results = validateArfNumbersFromFile(content);
+                displayArfFileResults(results);
+            } catch (error) {
+                displayErrorResults([{ title: 'File Read Error', message: error.message }]);
+            }
+
+            loading.classList.remove('active');
+        }
+
+        function validateArfNumbersFromFile(fileContent) {
+            const lines = fileContent.split('\n');
+            const arfNumbers = [];
+            const errors = [];
+            const warnings = [];
+            const info = [];
+
+            // Extract ARF numbers from file (one per line, ignore empty lines)
+            lines.forEach((line, index) => {
+                const trimmedLine = line.trim();
+                if (trimmedLine) {
+                    arfNumbers.push({
+                        number: trimmedLine,
+                        lineNumber: index + 1
+                    });
+                }
+            });
+
+            if (arfNumbers.length === 0) {
+                errors.push({
+                    title: 'No ARF Numbers Found',
+                    message: 'The file does not contain any ARF numbers. Please ensure each line contains one ARF number.',
+                    location: 'File content'
+                });
+                return { errors, warnings, info, valid: false, arfNumbers: [] };
+            }
+
+            // Validate each ARF number
+            const validationResults = arfNumbers.map(item => {
+                const result = validateARFNumber(item.number);
+                return {
+                    ...result,
+                    number: item.number,
+                    lineNumber: item.lineNumber
+                };
+            });
+
+            // Count overall results
+            const validCount = validationResults.filter(r => r.valid).length;
+            const invalidCount = validationResults.filter(r => !r.valid).length;
+
+            info.push({
+                title: 'ARF Numbers Summary',
+                message: `Total: ${arfNumbers.length} | Valid: ${validCount} | Invalid: ${invalidCount}`,
+                location: 'File summary'
+            });
+
+            // Collect all errors and warnings
+            validationResults.forEach(result => {
+                if (!result.valid) {
+                    result.errors.forEach(error => {
+                        errors.push({
+                            ...error,
+                            location: `Line ${result.lineNumber}: ${result.number}`
+                        });
+                    });
+                }
+                result.warnings.forEach(warning => {
+                    warnings.push({
+                        ...warning,
+                        location: `Line ${result.lineNumber}: ${result.number}`
+                    });
+                });
+            });
+
+            return {
+                errors,
+                warnings,
+                info,
+                valid: errors.length === 0,
+                arfNumbers: validationResults
+            };
+        }
+
+        function displayArfFileResults(results) {
+            resultsSection.classList.add('active');
+            
+            // Set status badge
+            if (results.valid) {
+                statusBadge.textContent = '✓ Valid';
+                statusBadge.className = 'status-badge status-valid';
+            } else {
+                statusBadge.textContent = '✗ Invalid';
+                statusBadge.className = 'status-badge status-invalid';
+            }
+
+            // Display file details
+            fileDetails.innerHTML = `
+                <div class="detail-row">
+                    <span class="detail-label">Source:</span>
+                    <span class="detail-value">ARF Number File</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">File Name:</span>
+                    <span class="detail-value">${currentArfFile.name}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">File Size:</span>
+                    <span class="detail-value">${formatFileSize(currentArfFile.size)}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">ARF Numbers:</span>
+                    <span class="detail-value">${results.arfNumbers.length}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Errors Found:</span>
+                    <span class="detail-value">${results.errors.length}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Warnings:</span>
+                    <span class="detail-value">${results.warnings.length}</span>
+                </div>
+            `;
+
+            // Display results content
+            let html = '';
+
+            if (results.valid && results.warnings.length === 0) {
+                html = `
+                    <div class="success-message">
+                        <div class="success-icon">✅</div>
+                        <h3>All ARF Numbers are Valid!</h3>
+                        <p>All ${results.arfNumbers.length} ARF numbers in the file have passed validation.</p>
+                    </div>
+                `;
+            }
+
+            // Display errors
+            if (results.errors.length > 0) {
+                html += '<h3 style="margin: 20px 0 10px; color: #c53030;">Errors</h3>';
+                html += '<ul class="error-list">';
+                results.errors.forEach(error => {
+                    html += `
+                        <li class="error-item">
+                            <div class="error-title">❌ ${error.title}</div>
+                            <div class="error-message">${error.message}</div>
+                            ${error.location ? `<div class="error-location">📍 ${error.location}</div>` : ''}
+                        </li>
+                    `;
+                });
+                html += '</ul>';
+            }
+
+            // Display warnings
+            if (results.warnings.length > 0) {
+                html += '<h3 style="margin: 20px 0 10px; color: #c05621;">Warnings</h3>';
+                html += '<ul class="error-list">';
+                results.warnings.forEach(warning => {
+                    html += `
+                        <li class="error-item warning">
+                            <div class="error-title">⚠️ ${warning.title}</div>
+                            <div class="error-message">${warning.message}</div>
+                            ${warning.location ? `<div class="error-location">📍 ${warning.location}</div>` : ''}
+                        </li>
+                    `;
+                });
+                html += '</ul>';
+            }
+
+            // Display info
+            if (results.info.length > 0) {
+                html += '<h3 style="margin: 20px 0 10px; color: #2b6cb0;">Information</h3>';
+                html += '<ul class="error-list">';
+                results.info.forEach(info => {
+                    html += `
+                        <li class="error-item info">
+                            <div class="error-title">ℹ️ ${info.title}</div>
+                            <div class="error-message">${info.message}</div>
+                            ${info.location ? `<div class="error-location">📍 ${info.location}</div>` : ''}
+                        </li>
+                    `;
+                });
+                html += '</ul>';
+            }
+
+            resultsContent.innerHTML = html;
+        }
+
+        // Text input handlers
+        clearTextBtn.addEventListener('click', () => {
+            textInput.value = '';
+            resultsSection.classList.remove('active');
+        });
+
+        validateTextBtn.addEventListener('click', validateText);
+
+        async function validateText() {
+            const arfNumber = textInput.value.trim();
+            
+            if (!arfNumber) {
+                showError('Please enter an ARF number to validate');
+                return;
+            }
+
+            loading.classList.add('active');
+            resultsSection.classList.remove('active');
+
+            // Simulate processing delay for better UX
+            await new Promise(resolve => setTimeout(resolve, 500));
+
+            try {
+                const results = validateARFNumber(arfNumber);
+                displayTextResults(results);
+            } catch (error) {
+                displayErrorResults([{ title: 'Validation Error', message: error.message }]);
+            }
+
+            loading.classList.remove('active');
+        }
+
+        function validateARFNumber(arfNumber) {
+            const errors = [];
+            const warnings = [];
+            const info = [];
+
+            // Remove any whitespace
+            const cleanedNumber = arfNumber.replace(/\s/g, '');
+
+            // Check length - ARF numbers are typically 18-22 characters
+            if (cleanedNumber.length < 18) {
+                errors.push({
+                    title: 'ARF Number Too Short',
+                    message: `ARF number must be at least 18 characters. Found ${cleanedNumber.length} characters.`,
+                    location: 'ARF Number'
+                });
+            } else if (cleanedNumber.length > 22) {
+                warnings.push({
+                    title: 'ARF Number Length Warning',
+                    message: `ARF number is ${cleanedNumber.length} characters. Standard ARF numbers are typically 18-22 characters.`,
+                    location: 'ARF Number'
+                });
+            }
+
+            // Check for alphanumeric characters only
+            if (!/^[A-Za-z0-9]+$/.test(cleanedNumber)) {
+                errors.push({
+                    title: 'Invalid Characters',
+                    message: 'ARF number must contain only letters (A-Z) and numbers (0-9). No special characters or spaces allowed.',
+                    location: 'ARF Number'
+                });
+            }
+
+            // Check for at least one letter and one number
+            if (!/[A-Za-z]/.test(cleanedNumber)) {
+                errors.push({
+                    title: 'Missing Letters',
+                    message: 'ARF number must contain at least one letter (A-Z).',
+                    location: 'ARF Number'
+                });
+            }
+
+            if (!/[0-9]/.test(cleanedNumber)) {
+                errors.push({
+                    title: 'Missing Numbers',
+                    message: 'ARF number must contain at least one number (0-9).',
+                    location: 'ARF Number'
+                });
+            }
+
+            // Check for common patterns
+            if (/^[A-Za-z]/.test(cleanedNumber)) {
+                info.push({
+                    title: 'Valid Format',
+                    message: 'ARF number starts with a letter (standard format).',
+                    location: 'ARF Number'
+                });
+            } else {
+                warnings.push({
+                    title: 'Unusual Format',
+                    message: 'ARF number does not start with a letter. Standard ARF numbers typically begin with a letter.',
+                    location: 'ARF Number'
+                });
+            }
+
+            // Check for repeated characters (potential error)
+            if (/(.)\1{5,}/.test(cleanedNumber)) {
+                warnings.push({
+                    title: 'Repeated Characters Detected',
+                    message: 'ARF number contains 6 or more consecutive identical characters. Please verify the number is correct.',
+                    location: 'ARF Number'
+                });
+            }
+
+            // Add info about the number
+            info.push({
+                title: 'ARF Number Length',
+                message: `Length: ${cleanedNumber.length} characters`,
+                location: 'ARF Number'
+            });
+
+            return {
+                errors,
+                warnings,
+                info,
+                valid: errors.length === 0
+            };
+        }
 
         function handleFile(file) {
             if (!file.name.toLowerCase().endsWith('.xml')) {
@@ -884,6 +1420,10 @@
             // Display file details
             fileDetails.innerHTML = `
                 <div class="detail-row">
+                    <span class="detail-label">Source:</span>
+                    <span class="detail-value">File Upload</span>
+                </div>
+                <div class="detail-row">
                     <span class="detail-label">File Name:</span>
                     <span class="detail-value">${currentFile.name}</span>
                 </div>
@@ -910,6 +1450,107 @@
                         <div class="success-icon">✅</div>
                         <h3>ARF File is Valid!</h3>
                         <p>Your ARF file has passed all validation checks.</p>
+                    </div>
+                `;
+            }
+
+            // Display errors
+            if (results.errors.length > 0) {
+                html += '<h3 style="margin: 20px 0 10px; color: #c53030;">Errors</h3>';
+                html += '<ul class="error-list">';
+                results.errors.forEach(error => {
+                    html += `
+                        <li class="error-item">
+                            <div class="error-title">❌ ${error.title}</div>
+                            <div class="error-message">${error.message}</div>
+                            ${error.location ? `<div class="error-location">📍 ${error.location}</div>` : ''}
+                        </li>
+                    `;
+                });
+                html += '</ul>';
+            }
+
+            // Display warnings
+            if (results.warnings.length > 0) {
+                html += '<h3 style="margin: 20px 0 10px; color: #c05621;">Warnings</h3>';
+                html += '<ul class="error-list">';
+                results.warnings.forEach(warning => {
+                    html += `
+                        <li class="error-item warning">
+                            <div class="error-title">⚠️ ${warning.title}</div>
+                            <div class="error-message">${warning.message}</div>
+                            ${warning.location ? `<div class="error-location">📍 ${warning.location}</div>` : ''}
+                        </li>
+                    `;
+                });
+                html += '</ul>';
+            }
+
+            // Display info
+            if (results.info.length > 0) {
+                html += '<h3 style="margin: 20px 0 10px; color: #2b6cb0;">Information</h3>';
+                html += '<ul class="error-list">';
+                results.info.forEach(info => {
+                    html += `
+                        <li class="error-item info">
+                            <div class="error-title">ℹ️ ${info.title}</div>
+                            <div class="error-message">${info.message}</div>
+                            ${info.location ? `<div class="error-location">📍 ${info.location}</div>` : ''}
+                        </li>
+                    `;
+                });
+                html += '</ul>';
+            }
+
+            resultsContent.innerHTML = html;
+        }
+
+        function displayTextResults(results) {
+            resultsSection.classList.add('active');
+            
+            // Set status badge
+            if (results.valid) {
+                statusBadge.textContent = '✓ Valid';
+                statusBadge.className = 'status-badge status-valid';
+            } else {
+                statusBadge.textContent = '✗ Invalid';
+                statusBadge.className = 'status-badge status-invalid';
+            }
+
+            // Display file details
+            const arfNumber = textInput.value.trim();
+            fileDetails.innerHTML = `
+                <div class="detail-row">
+                    <span class="detail-label">Source:</span>
+                    <span class="detail-value">ARF Number Input</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">ARF Number:</span>
+                    <span class="detail-value">${arfNumber}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Length:</span>
+                    <span class="detail-value">${arfNumber.length} characters</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Errors Found:</span>
+                    <span class="detail-value">${results.errors.length}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Warnings:</span>
+                    <span class="detail-value">${results.warnings.length}</span>
+                </div>
+            `;
+
+            // Display results content
+            let html = '';
+
+            if (results.valid && results.warnings.length === 0) {
+                html = `
+                    <div class="success-message">
+                        <div class="success-icon">✅</div>
+                        <h3>ARF Number is Valid!</h3>
+                        <p>Your ARF number has passed all validation checks.</p>
                     </div>
                 `;
             }
