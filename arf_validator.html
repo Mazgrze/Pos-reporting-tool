@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARF Validator - Agenzia delle Entrate</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .upload-section {
+            border: 3px dashed #cbd5e0;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: #f8fafc;
+        }
+
+        .upload-section:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .upload-section.dragover {
+            border-color: #667eea;
+            background: #e0e7ff;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #4a5568;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            color: #a0aec0;
+            font-size: 13px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .file-info {
+            display: none;
+            background: #edf2f7;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+        }
+
+        .file-info.active {
+            display: block;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .file-size {
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .validate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.2s ease;
+            display: none;
+        }
+
+        .validate-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .validate-btn.active {
+            display: inline-block;
+        }
+
+        .results-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .results-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .status-badge {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status-valid {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-invalid {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .error-list {
+            list-style: none;
+        }
+
+        .error-item {
+            background: #fff5f5;
+            border-left: 4px solid #fc8181;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+
+        .error-item.warning {
+            background: #fffaf0;
+            border-left-color: #f6ad55;
+        }
+
+        .error-item.info {
+            background: #ebf8ff;
+            border-left-color: #63b3ed;
+        }
+
+        .error-title {
+            font-weight: 600;
+            color: #c53030;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .error-item.warning .error-title {
+            color: #c05621;
+        }
+
+        .error-item.info .error-title {
+            color: #2b6cb0;
+        }
+
+        .error-message {
+            color: #4a5568;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .error-location {
+            color: #718096;
+            font-size: 12px;
+            margin-top: 8px;
+            font-family: monospace;
+        }
+
+        .success-message {
+            background: #c6f6d5;
+            color: #22543d;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .success-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .file-details {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .detail-value {
+            color: #2d3748;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .clear-btn {
+            background: #e2e8f0;
+            color: #4a5568;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+
+        .clear-btn:hover {
+            background: #cbd5e0;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #f7fafc;
+            color: #718096;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 ARF Validator</h1>
+            <p>Financial Relationships Archive - Communication Generator for Agenzia delle Entrate</p>
+        </div>
+
+        <div class="content">
+            <div class="upload-section" id="uploadSection">
+                <div class="upload-icon">📁</div>
+                <div class="upload-text">Drop your ARF XML file here or click to browse</div>
+                <div class="upload-hint">Supported format: .xml (ARF specification)</div>
+                <input type="file" id="fileInput" accept=".xml">
+            </div>
+
+            <div class="file-info" id="fileInfo">
+                <div class="file-name" id="fileName"></div>
+                <div class="file-size" id="fileSize"></div>
+                <button class="validate-btn" id="validateBtn">Validate File</button>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <div>Validating ARF file...</div>
+            </div>
+
+            <div class="results-section" id="resultsSection">
+                <div class="results-header">
+                    <div class="results-title">Validation Results</div>
+                    <div class="status-badge" id="statusBadge"></div>
+                </div>
+
+                <div class="file-details" id="fileDetails"></div>
+
+                <div id="resultsContent"></div>
+
+                <button class="clear-btn" id="clearBtn">Validate Another File</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            ARF Validator - Client-side validation tool for Agenzia delle Entrate communications
+        </div>
+    </div>
+
+    <script>
+        // ARF Validator - Client-side validation for Agenzia delle Entrate ARF files
+        const uploadSection = document.getElementById('uploadSection');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const validateBtn = document.getElementById('validateBtn');
+        const loading = document.getElementById('loading');
+        const resultsSection = document.getElementById('resultsSection');
+        const statusBadge = document.getElementById('statusBadge');
+        const resultsContent = document.getElementById('resultsContent');
+        const fileDetails = document.getElementById('fileDetails');
+        const clearBtn = document.getElementById('clearBtn');
+
+        let currentFile = null;
+
+        // File upload handlers
+        uploadSection.addEventListener('click', () => fileInput.click());
+
+        uploadSection.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadSection.classList.add('dragover');
+        });
+
+        uploadSection.addEventListener('dragleave', () => {
+            uploadSection.classList.remove('dragover');
+        });
+
+        uploadSection.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadSection.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            if (!file.name.toLowerCase().endsWith('.xml')) {
+                showError('Please select a valid XML file (.xml extension required)');
+                return;
+            }
+
+            currentFile = file;
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            fileInfo.classList.add('active');
+            validateBtn.classList.add('active');
+            resultsSection.classList.remove('active');
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' bytes';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        validateBtn.addEventListener('click', validateFile);
+
+        async function validateFile() {
+            if (!currentFile) return;
+
+            loading.classList.add('active');
+            fileInfo.classList.remove('active');
+            resultsSection.classList.remove('active');
+
+            // Simulate processing delay for better UX
+            await new Promise(resolve => setTimeout(resolve, 500));
+
+            try {
+                const content = await readFile(currentFile);
+                const results = validateARF(content);
+                displayResults(results);
+            } catch (error) {
+                displayErrorResults([{ title: 'File Read Error', message: error.message }]);
+            }
+
+            loading.classList.remove('active');
+        }
+
+        function readFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.onerror = (e) => reject(new Error('Failed to read file'));
+                reader.readAsText(file);
+            });
+        }
+
+        function validateARF(xmlContent) {
+            const errors = [];
+            const warnings = [];
+            const info = [];
+
+            // Parse XML
+            let xmlDoc;
+            try {
+                const parser = new DOMParser();
+                xmlDoc = parser.parseFromString(xmlContent, 'text/xml');
+
+                // Check for parsing errors
+                const parseError = xmlDoc.querySelector('parsererror');
+                if (parseError) {
+                    errors.push({
+                        title: 'XML Parse Error',
+                        message: 'The file contains invalid XML syntax. Please check for unclosed tags, invalid characters, or malformed structure.',
+                        location: 'Root document'
+                    });
+                    return { errors, warnings, info, valid: false };
+                }
+            } catch (e) {
+                errors.push({
+                    title: 'XML Parse Error',
+                    message: 'Failed to parse XML: ' + e.message,
+                    location: 'Root document'
+                });
+                return { errors, warnings, info, valid: false };
+            }
+
+            // Validate root element
+            const rootElement = xmlDoc.documentElement;
+            const rootTagName = rootElement.tagName;
+
+            if (rootTagName !== 'ARF' && rootTagName !== 'Fornitura') {
+                warnings.push({
+                    title: 'Unexpected Root Element',
+                    message: `Root element is "${rootTagName}". Expected "ARF" or "Fornitura" for standard ARF format.`,
+                    location: `Root element: <${rootTagName}>`
+                });
+            }
+
+            // Check for required attributes in root
+            const version = rootElement.getAttribute('version') || rootElement.getAttribute('Versione');
+            if (!version) {
+                warnings.push({
+                    title: 'Missing Version Attribute',
+                    message: 'The root element should include a version attribute (e.g., version="1.0" or Versione="1.0").',
+                    location: `Root element: <${rootTagName}>`
+                });
+            } else {
+                info.push({
+                    title: 'Version Detected',
+                    message: `ARF version: ${version}`,
+                    location: `Root element attribute`
+                });
+            }
+
+            // Validate Intestazione (Header) section
+            const intestazione = rootElement.querySelector('Intestazione') || rootElement.querySelector('intestazione');
+            if (intestazione) {
+                validateHeader(intestazione, errors, warnings, info);
+            } else {
+                errors.push({
+                    title: 'Missing Header Section',
+                    message: 'The ARF file must contain an "Intestazione" (Header) section with sender and recipient information.',
+                    location: 'Root element'
+                });
+            }
+
+            // Validate DatiAnagrafici (Anagraphic Data) section
+            const datiAnagrafici = rootElement.querySelector('DatiAnagrafici') || rootElement.querySelector('datiAnagrafici');
+            if (datiAnagrafici) {
+                validateAnagraphicData(datiAnagrafici, errors, warnings, info);
+            }
+
+            // Validate RapportiFinanziari (Financial Relationships) section
+            const rapporti = rootElement.querySelector('RapportiFinanziari') || rootElement.querySelector('rapportiFinanziari');
+            if (rapporti) {
+                validateFinancialRelationships(rapporti, errors, warnings, info);
+            } else {
+                warnings.push({
+                    title: 'Missing Financial Relationships',
+                    message: 'No "RapportiFinanziari" section found. The file should contain financial relationship records.',
+                    location: 'Root element'
+                });
+            }
+
+            // Validate communication type
+            const tipoComunicazione = rootElement.getAttribute('tipoComunicazione') || 
+                                     rootElement.getAttribute('TipoComunicazione') ||
+                                     rootElement.querySelector('TipoComunicazione')?.textContent ||
+                                     rootElement.querySelector('tipoComunicazione')?.textContent;
+            
+            if (tipoComunicazione) {
+                const validTypes = ['NUOVA', 'VARIAZIONE', 'CHIUSURA', 'ANNULLAMENTO', 'SALDO'];
+                if (!validTypes.includes(tipoComunicazione.toUpperCase())) {
+                    warnings.push({
+                        title: 'Unusual Communication Type',
+                        message: `Communication type "${tipoComunicazione}" is not one of the standard types: NUOVA (new), VARIAZIONE (update), CHIUSURA (closure), ANNULLAMENTO (deletion), SALDO (annual balance).`,
+                        location: 'Communication type attribute/element'
+                    });
+                } else {
+                    info.push({
+                        title: 'Communication Type',
+                        message: `Type: ${tipoComunicazione} (${getCommunicationTypeDescription(tipoComunicazione)})`,
+                        location: 'Communication type'
+                    });
+                }
+            }
+
+            // Check for empty required fields
+            checkEmptyRequiredFields(xmlDoc, errors, warnings);
+
+            // Validate date formats
+            validateDates(xmlDoc, errors, warnings);
+
+            // Validate tax codes (CodiceFiscale)
+            validateTaxCodes(xmlDoc, errors, warnings);
+
+            // Validate IBAN formats
+            validateIBANs(xmlDoc, errors, warnings);
+
+            return {
+                errors,
+                warnings,
+                info,
+                valid: errors.length === 0
+            };
+        }
+
+        function validateHeader(header, errors, warnings, info) {
+            // Check for CodiceFiscale (Tax Code)
+            const codiceFiscale = header.querySelector('CodiceFiscale') || header.querySelector('codiceFiscale');
+            if (codiceFiscale) {
+                const cf = codiceFiscale.textContent.trim();
+                if (cf.length === 0) {
+                    errors.push({
+                        title: 'Empty Tax Code',
+                        message: 'The CodiceFiscale (Tax Code) element is present but empty.',
+                        location: 'Intestazione > CodiceFiscale'
+                    });
+                } else if (cf.length !== 16) {
+                    warnings.push({
+                        title: 'Invalid Tax Code Length',
+                        message: `Italian tax codes should be 16 characters. Found ${cf.length} characters.`,
+                        location: 'Intestazione > CodiceFiscale'
+                    });
+                } else {
+                    info.push({
+                        title: 'Tax Code Found',
+                        message: `Sender tax code: ${cf}`,
+                        location: 'Intestazione > CodiceFiscale'
+                    });
+                }
+            } else {
+                errors.push({
+                    title: 'Missing Tax Code',
+                    message: 'The Intestazione section must contain a CodiceFiscale (Tax Code) element.',
+                    location: 'Intestazione'
+                });
+            }
+
+            // Check for data transmission
+            const dataTrasmissione = header.querySelector('DataTrasmissione') || header.querySelector('dataTrasmissione');
+            if (dataTrasmissione) {
+                const date = dataTrasmissione.textContent.trim();
+                if (!isValidDate(date)) {
+                    warnings.push({
+                        title: 'Invalid Transmission Date',
+                        message: `The date "${date}" does not match the expected format (YYYY-MM-DD).`,
+                        location: 'Intestazione > DataTrasmissione'
+                    });
+                } else {
+                    info.push({
+                        title: 'Transmission Date',
+                        message: `Date: ${date}`,
+                        location: 'Intestazione > DataTrasmissione'
+                    });
+                }
+            } else {
+                warnings.push({
+                    title: 'Missing Transmission Date',
+                    message: 'The Intestazione section should contain a DataTrasmissione (Transmission Date) element.',
+                    location: 'Intestazione'
+                });
+            }
+        }
+
+        function validateAnagraphicData(datiAnagrafici, errors, warnings, info) {
+            // Check for Anagrafica element
+            const anagrafica = datiAnagrafici.querySelector('Anagrafica') || datiAnagrafici.querySelector('anagrafica');
+            if (anagrafica) {
+                const nome = anagrafica.querySelector('Nome') || anagrafica.querySelector('nome');
+                const cognome = anagrafica.querySelector('Cognome') || anagrafica.querySelector('cognome');
+                
+                if (nome && cognome) {
+                    info.push({
+                        title: 'Person Name',
+                        message: `Name: ${nome.textContent.trim()} ${cognome.textContent.trim()}`,
+                        location: 'DatiAnagrafici > Anagrafica'
+                    });
+                }
+
+                const denominazione = anagrafica.querySelector('Denominazione') || anagrafica.querySelector('denominazione');
+                if (denominazione) {
+                    info.push({
+                        title: 'Company Name',
+                        message: `Denomination: ${denominazione.textContent.trim()}`,
+                        location: 'DatiAnagrafici > Anagrafica'
+                    });
+                }
+            }
+        }
+
+        function validateFinancialRelationships(rapporti, errors, warnings, info) {
+            const rapportiList = rapporti.querySelectorAll('RapportoFinanziario, rapportoFinanziario');
+            
+            if (rapportiList.length === 0) {
+                warnings.push({
+                    title: 'No Financial Relationships Found',
+                    message: 'The RapportiFinanziari section contains no RapportoFinanziario records.',
+                    location: 'RapportiFinanziari'
+                });
+                return;
+            }
+
+            info.push({
+                title: 'Financial Relationships Count',
+                message: `Found ${rapportiList.length} financial relationship record(s)`,
+                location: 'RapportiFinanziari'
+            });
+
+            rapportiList.forEach((rapporto, index) => {
+                const num = index + 1;
+
+                // Check for required fields in each relationship
+                const identificativo = rapporto.querySelector('Identificativo') || rapporto.querySelector('identificativo');
+                if (!identificativo || !identificativo.textContent.trim()) {
+                    errors.push({
+                        title: `Missing Identifier in Record #${num}`,
+                        message: 'Each RapportoFinanziario must have an Identificativo (Identifier) element.',
+                        location: `RapportiFinanziari > RapportoFinanziario[${num}]`
+                    });
+                }
+
+                const dataApertura = rapporto.querySelector('DataApertura') || rapporto.querySelector('dataApertura');
+                if (dataApertura) {
+                    const date = dataApertura.textContent.trim();
+                    if (!isValidDate(date)) {
+                        warnings.push({
+                            title: `Invalid Opening Date in Record #${num}`,
+                            message: `The date "${date}" does not match the expected format (YYYY-MM-DD).`,
+                            location: `RapportiFinanziari > RapportoFinanziario[${num}] > DataApertura`
+                        });
+                    }
+                }
+
+                const dataChiusura = rapporto.querySelector('DataChiusura') || rapporto.querySelector('dataChiusura');
+                if (dataChiusura) {
+                    const date = dataChiusura.textContent.trim();
+                    if (!isValidDate(date)) {
+                        warnings.push({
+                            title: `Invalid Closing Date in Record #${num}`,
+                            message: `The date "${date}" does not match the expected format (YYYY-MM-DD).`,
+                            location: `RapportiFinanziari > RapportoFinanziario[${num}] > DataChiusura`
+                        });
+                    }
+                }
+
+                // Check for IBAN
+                const iban = rapporto.querySelector('IBAN') || rapporto.querySelector('iban');
+                if (iban) {
+                    const ibanValue = iban.textContent.trim().replace(/\s/g, '');
+                    if (ibanValue.length > 0 && !isValidIBAN(ibanValue)) {
+                        warnings.push({
+                            title: `Invalid IBAN Format in Record #${num}`,
+                            message: `The IBAN "${ibanValue}" does not appear to be a valid IBAN format.`,
+                            location: `RapportiFinanziari > RapportoFinanziario[${num}] > IBAN`
+                        });
+                    }
+                }
+            });
+        }
+
+        function checkEmptyRequiredFields(xmlDoc, errors, warnings) {
+            // Common required fields that should not be empty
+            const requiredFields = [
+                { selector: 'CodiceFiscale, codiceFiscale', name: 'Tax Code' },
+                { selector: 'Identificativo, identificativo', name: 'Identifier' },
+                { selector: 'DataTrasmissione, dataTrasmissione', name: 'Transmission Date' }
+            ];
+
+            requiredFields.forEach(field => {
+                const elements = xmlDoc.querySelectorAll(field.selector);
+                elements.forEach(el => {
+                    if (el.textContent.trim() === '') {
+                        warnings.push({
+                            title: `Empty Required Field`,
+                            message: `The ${field.name} field is present but contains no value.`,
+                            location: getElementPath(el)
+                        });
+                    }
+                });
+            });
+        }
+
+        function validateDates(xmlDoc, errors, warnings) {
+            // Find all elements that might contain dates
+            const dateSelectors = [
+                'DataTrasmissione', 'dataTrasmissione',
+                'DataApertura', 'dataApertura',
+                'DataChiusura', 'dataChiusura',
+                'DataNascita', 'dataNascita',
+                'Data', 'data'
+            ];
+
+            dateSelectors.forEach(selector => {
+                const elements = xmlDoc.querySelectorAll(selector);
+                elements.forEach(el => {
+                    const date = el.textContent.trim();
+                    if (date && !isValidDate(date)) {
+                        warnings.push({
+                            title: 'Invalid Date Format',
+                            message: `The value "${date}" does not match the expected date format (YYYY-MM-DD).`,
+                            location: getElementPath(el)
+                        });
+                    }
+                });
+            });
+        }
+
+        function validateTaxCodes(xmlDoc, errors, warnings) {
+            const elements = xmlDoc.querySelectorAll('CodiceFiscale, codiceFiscale');
+            elements.forEach(el => {
+                const cf = el.textContent.trim();
+                if (cf && cf.length > 0 && cf.length !== 16) {
+                    warnings.push({
+                        title: 'Tax Code Length Warning',
+                        message: `Italian tax codes should be 16 characters. Found ${cf.length} characters.`,
+                        location: getElementPath(el)
+                    });
+                }
+            });
+        }
+
+        function validateIBANs(xmlDoc, errors, warnings) {
+            const elements = xmlDoc.querySelectorAll('IBAN, iban');
+            elements.forEach(el => {
+                const iban = el.textContent.trim().replace(/\s/g, '');
+                if (iban && !isValidIBAN(iban)) {
+                    warnings.push({
+                        title: 'IBAN Format Warning',
+                        message: `The value "${iban}" does not appear to be a valid IBAN format.`,
+                        location: getElementPath(el)
+                    });
+                }
+            });
+        }
+
+        function isValidDate(dateString) {
+            // Check for YYYY-MM-DD format
+            const regex = /^\d{4}-\d{2}-\d{2}$/;
+            if (!regex.test(dateString)) return false;
+
+            const date = new Date(dateString);
+            return !isNaN(date.getTime());
+        }
+
+        function isValidIBAN(iban) {
+            // Basic IBAN validation (format check)
+            // Remove spaces and convert to uppercase
+            iban = iban.replace(/\s/g, '').toUpperCase();
+            
+            // IBAN should be at least 15 characters (minimum for some countries)
+            // and at most 34 characters (maximum)
+            if (iban.length < 15 || iban.length > 34) return false;
+            
+            // Should start with two letters (country code)
+            if (!/^[A-Z]{2}/.test(iban)) return false;
+            
+            // Rest should be alphanumeric
+            if (!/^[A-Z0-9]+$/.test(iban)) return false;
+            
+            return true;
+        }
+
+        function getElementPath(element) {
+            const path = [];
+            let current = element;
+            
+            while (current && current.nodeType === Node.ELEMENT_NODE) {
+                let selector = current.tagName;
+                if (current.id) {
+                    selector += '#' + current.id;
+                }
+                path.unshift(selector);
+                current = current.parentNode;
+            }
+            
+            return path.join(' > ');
+        }
+
+        function getCommunicationTypeDescription(type) {
+            const descriptions = {
+                'NUOVA': 'New relationship',
+                'VARIAZIONE': 'Update/Modification',
+                'CHIUSURA': 'Closure',
+                'ANNULLAMENTO': 'Deletion/Cancellation',
+                'SALDO': 'Annual balance'
+            };
+            return descriptions[type.toUpperCase()] || 'Unknown type';
+        }
+
+        function displayResults(results) {
+            resultsSection.classList.add('active');
+            
+            // Set status badge
+            if (results.valid) {
+                statusBadge.textContent = '✓ Valid';
+                statusBadge.className = 'status-badge status-valid';
+            } else {
+                statusBadge.textContent = '✗ Invalid';
+                statusBadge.className = 'status-badge status-invalid';
+            }
+
+            // Display file details
+            fileDetails.innerHTML = `
+                <div class="detail-row">
+                    <span class="detail-label">File Name:</span>
+                    <span class="detail-value">${currentFile.name}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">File Size:</span>
+                    <span class="detail-value">${formatFileSize(currentFile.size)}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Errors Found:</span>
+                    <span class="detail-value">${results.errors.length}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Warnings:</span>
+                    <span class="detail-value">${results.warnings.length}</span>
+                </div>
+            `;
+
+            // Display results content
+            let html = '';
+
+            if (results.valid && results.warnings.length === 0) {
+                html = `
+                    <div class="success-message">
+                        <div class="success-icon">✅</div>
+                        <h3>ARF File is Valid!</h3>
+                        <p>Your ARF file has passed all validation checks.</p>
+                    </div>
+                `;
+            }
+
+            // Display errors
+            if (results.errors.length > 0) {
+                html += '<h3 style="margin: 20px 0 10px; color: #c53030;">Errors</h3>';
+                html += '<ul class="error-list">';
+                results.errors.forEach(error => {
+                    html += `
+                        <li class="error-item">
+                            <div class="error-title">❌ ${error.title}</div>
+                            <div class="error-message">${error.message}</div>
+                            ${error.location ? `<div class="error-location">📍 ${error.location}</div>` : ''}
+                        </li>
+                    `;
+                });
+                html += '</ul>';
+            }
+
+            // Display warnings
+            if (results.warnings.length > 0) {
+                html += '<h3 style="margin: 20px 0 10px; color: #c05621;">Warnings</h3>';
+                html += '<ul class="error-list">';
+                results.warnings.forEach(warning => {
+                    html += `
+                        <li class="error-item warning">
+                            <div class="error-title">⚠️ ${warning.title}</div>
+                            <div class="error-message">${warning.message}</div>
+                            ${warning.location ? `<div class="error-location">📍 ${warning.location}</div>` : ''}
+                        </li>
+                    `;
+                });
+                html += '</ul>';
+            }
+
+            // Display info
+            if (results.info.length > 0) {
+                html += '<h3 style="margin: 20px 0 10px; color: #2b6cb0;">Information</h3>';
+                html += '<ul class="error-list">';
+                results.info.forEach(info => {
+                    html += `
+                        <li class="error-item info">
+                            <div class="error-title">ℹ️ ${info.title}</div>
+                            <div class="error-message">${info.message}</div>
+                            ${info.location ? `<div class="error-location">📍 ${info.location}</div>` : ''}
+                        </li>
+                    `;
+                });
+                html += '</ul>';
+            }
+
+            resultsContent.innerHTML = html;
+        }
+
+        function displayErrorResults(errors) {
+            resultsSection.classList.add('active');
+            statusBadge.textContent = '✗ Error';
+            statusBadge.className = 'status-badge status-invalid';
+
+            fileDetails.innerHTML = `
+                <div class="detail-row">
+                    <span class="detail-label">File Name:</span>
+                    <span class="detail-value">${currentFile.name}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">File Size:</span>
+                    <span class="detail-value">${formatFileSize(currentFile.size)}</span>
+                </div>
+            `;
+
+            let html = '<h3 style="margin: 20px 0 10px; color: #c53030;">Errors</h3>';
+            html += '<ul class="error-list">';
+            errors.forEach(error => {
+                html += `
+                    <li class="error-item">
+                        <div class="error-title">❌ ${error.title}</div>
+                        <div class="error-message">${error.message}</div>
+                    </li>
+                `;
+            });
+            html += '</ul>';
+
+            resultsContent.innerHTML = html;
+        }
+
+        function showError(message) {
+            alert(message);
+        }
+
+        clearBtn.addEventListener('click', () => {
+            currentFile = null;
+            fileInput.value = '';
+            fileInfo.classList.remove('active');
+            validateBtn.classList.remove('active');
+            resultsSection.classList.remove('active');
+        });
+    </script>
+</body>
+</html>
